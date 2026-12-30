@@ -111,8 +111,8 @@ export default function Check() {
             {!isChecking && <VoiceButton value={application} onChange={setApplication} />}
           </div>
           <p id="application-help" className="check-help">
-            Include each question with your answer. Cover your product, customers, prices, costs, growth
-            plan and experience. Leave out phone numbers, addresses, and bank or ID details.
+            Include each question with your answer. Cover your product, how many customers there are, prices,
+            costs, jobs you will create, the UN development goal you support, growth plan and experience. Leave out phone numbers, addresses, and bank or ID details.
           </p>
           <textarea
             id="application"

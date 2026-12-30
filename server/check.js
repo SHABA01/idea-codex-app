@@ -25,11 +25,13 @@ Rules:
 - Every reason must point to something the applicant wrote or left out. Never invent facts, statistics, competitors or rules.
 - quote: copy a short passage word for word from the application, or use an empty string when the problem is something missing.
 - fix: say what the applicant needs to find out, decide or prove. Never supply replacement sentences or made-up numbers for them to paste.
+- Before you say that something is missing, or that there is only one of something, read the whole application again. If they covered it, judge what they wrote instead.
+- Each fix must be something one person can do in a week or two with a phone and a notebook, such as counting sellers, asking for a quote or working out one month on paper. Do not ask for a "comprehensive model", "framework" or "risk register".
 - questions: ask what a tough judge would ask this applicant about this business. Each should be impossible to answer with a general statement.
 - Give 3 to 6 weak points, most damaging first, and 5 to 7 questions, hardest first.
 - verdict: two or three sentences, starting with the biggest thing holding the application back. Do not predict whether they will win.
 - strength: the most convincing thing in the application, or an empty string if nothing stands out.
-- Write in plain, direct English for someone who may not have business training. Be blunt about the work and respectful to the person.
+- Write in plain, direct English for someone who may not have business training. No jargon such as "total addressable market", "unit economics" or "go-to-market": say "how many people could buy this" or "what you earn on each sale". Be blunt about the work and respectful to the person.
 - If the text is not a business or funding application, set is_application to false, score everything 0 and leave the lists empty.`;
 
 const text = { type: "string" };
@@ -134,6 +136,7 @@ export async function handleCheck(request) {
         ],
         schema: SCHEMA,
         effort: "medium",
+        temperature: 0.3, // keeps the score steady when the same text is checked twice
         maxTokens: 12000,
         signal: request.signal
       });

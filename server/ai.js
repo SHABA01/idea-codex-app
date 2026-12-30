@@ -104,13 +104,14 @@ async function callAI({ system, messages, maxTokens, extras, signal, stream }) {
 }
 
 /** One complete JSON answer that follows `schema`. The caller must still check it. */
-export async function askForJson({ system, messages, schema, maxTokens, effort, signal }) {
+export async function askForJson({ system, messages, schema, maxTokens, effort, temperature, signal }) {
   const response = await callAI({
     system: `${system}\n\nAnswer with one JSON object and nothing else. It must follow this JSON Schema:\n${JSON.stringify(schema)}`,
     messages,
     maxTokens,
     extras: {
       reasoning_effort: effort,
+      temperature,
       response_format: { type: "json_schema", json_schema: { name: "answer", strict: true, schema } }
     },
     signal,
