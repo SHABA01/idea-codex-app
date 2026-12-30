@@ -8,6 +8,8 @@
 
 /* default (expanded) */
 .main-col {
+  position: relative;
+  isolation: isolate; /* holds the dots behind the page */
   margin-left: 260px;
   width: 100%;
   display: flex;

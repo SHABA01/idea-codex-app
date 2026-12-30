@@ -1,3 +1,5 @@
+// Items marked comingSoon have no real page yet, so the menu leaves them out.
+// Remove the mark when the page is ready.
 const sidebarConfig = [
   /* ================= CORE ================= */
 
@@ -7,13 +9,7 @@ const sidebarConfig = [
     icon: "fa-solid fa-chart-line",
     path: "/dashboard",
     feature: "dashboard",
-    visibleFor: ["demo", "live", "pro", "enterprise"],
-    badgesByTier: {
-      demo: "LIMITED",
-      live: "BASIC",
-      pro: null,
-      enterprise: null
-    }
+    visibleFor: ["demo", "live", "pro", "enterprise"]
   },
 
   {
@@ -22,17 +18,21 @@ const sidebarConfig = [
     icon: "fa-solid fa-pen-nib",
     path: "/studio",
     feature: "studio",
-    visibleFor: ["demo", "live", "pro", "enterprise"],
-    badgesByTier: {
-      demo: "LIMITED",
-      live: "BASIC",
-      pro: null,
-      enterprise: null
-    }
+    visibleFor: ["demo", "live", "pro", "enterprise"]
+  },
+
+  {
+    id: "check",
+    label: "Application Checker",
+    icon: "fa-solid fa-clipboard-check",
+    path: "/check",
+    feature: "check",
+    visibleFor: ["demo", "live", "pro", "enterprise"]
   },
 
   {
     id: "workspace",
+    comingSoon: true,
     label: "Workspace",
     icon: "fa-solid fa-briefcase",
     path: "/workspace",
@@ -49,6 +49,7 @@ const sidebarConfig = [
 
   {
     id: "community",
+    comingSoon: true,
     label: "Community",
     icon: "fa-solid fa-users",
     path: "/community",
@@ -65,6 +66,7 @@ const sidebarConfig = [
 
   {
     id: "collaborations",
+    comingSoon: true,
     label: "Collaborations",
     icon: "fa-solid fa-user-group",
     path: "/collab",
@@ -81,6 +83,7 @@ const sidebarConfig = [
 
   {
     id: "profile",
+    comingSoon: true,
     label: "Profile",
     icon: "fa-solid fa-id-badge",
     path: "/profile",
@@ -97,6 +100,7 @@ const sidebarConfig = [
 
   {
     id: "app-builder",
+    comingSoon: true,
     label: "App Builder",
     icon: "fa-solid fa-cubes",
     path: "/app-builder",
@@ -113,6 +117,7 @@ const sidebarConfig = [
 
   {
     id: "settings",
+    comingSoon: true,
     label: "Settings",
     icon: "fa-solid fa-gear",
     path: "/settings",
@@ -123,6 +128,7 @@ const sidebarConfig = [
 
   {
     id: "support",
+    comingSoon: true,
     label: "Support",
     icon: "fa-solid fa-headset",
     path: "/support",
@@ -141,6 +147,7 @@ const sidebarConfig = [
 
   {
     section: "marketplace",
+    comingSoon: true,
     title: "Marketplace",
     visibleFor: ["demo", "live", "pro", "enterprise"],
     dropdown: true,
@@ -197,6 +204,7 @@ const sidebarConfig = [
 
   {
     section: "tools",
+    comingSoon: true,
     title: "Tools Hub",
     visibleFor: ["demo", "live", "pro", "enterprise"],
     dropdown: true,
@@ -253,6 +261,7 @@ const sidebarConfig = [
 
   {
     section: "mentors",
+    comingSoon: true,
     title: "Mentors",
     visibleFor: ["demo", "live", "pro", "enterprise"],
     dropdown: true,

@@ -395,6 +395,7 @@
   width: 100%;
   background: transparent;
   border: none;
+  color: var(--text-secondary);
 }
 
 .section-toggle i {

@@ -41,7 +41,7 @@ const HeaderLayout = ({ onOpenMobile = () => {}, mobileOpen = false }) => {
           variant="header"
           placeholderMode="choiceModal"
           onClickLive={() => {
-            if (!isDemo) navigate("/profile");
+            if (!isDemo) navigate("/choice");
           }}
         />
       </div>

@@ -1,0 +1,46 @@
+.tester-code {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+  border: 1px solid var(--border-gold);
+  border-radius: 12px;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  text-align: left;
+}
+
+.tester-code label {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.tester-code-row {
+  display: flex;
+  gap: 8px;
+}
+
+.tester-code-row input {
+  flex: 1;
+  min-width: 0;
+  font-size: 1rem;
+}
+
+.tester-code-row button {
+  background: var(--accent-gold);
+  color: #000;
+  font-weight: 700;
+  padding: 8px 14px;
+  white-space: nowrap;
+}
+
+.tester-code p {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #ff9d8a;
+}
+
+.tester-code button:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 2px;
+}

@@ -7,6 +7,7 @@ export const TIER_ORDER = ["demo", "live", "pro", "enterprise"];
  * (visible but possibly locked)
  */
 export const isVisible = (item, tier) => {
+  if (item.comingSoon) return false;
   if (!item.visibleFor) return true;
   return item.visibleFor.includes(tier);
 };

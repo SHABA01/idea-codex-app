@@ -1,20 +1,10 @@
 import React, { useState, useRef, useEffect } from "react";
-import { useAppAccess } from "../../../contexts/AppAccessContext";
+import VoiceButton from "../../VoiceButton";
+import { voiceSupported } from "../../../hooks/useVoiceTyping";
 import "../../../styles/AIBar.css";
 
-export default function AIBar({ onSend }) {
-  const { tier, policy } = useAppAccess();
-
-  const quota =
-    typeof policy?.apiCredits === "number"
-      ? policy.apiCredits
-      : policy?.apiCredits === "unlimited"
-      ? Infinity
-      : 0;
-
-  const [used, setUsed] = useState(0);
+export default function AIBar({ onSend, onStop, isGenerating }) {
   const [value, setValue] = useState("");
-  const [streaming, setStreaming] = useState(false);
   const [isMultiline, setIsMultiline] = useState(false);
 
   const textareaRef = useRef(null);
@@ -22,9 +12,6 @@ export default function AIBar({ onSend }) {
   const barRef = useRef(null);
 
   const lastHeightRef = useRef(0);
-
-  const remaining = quota === Infinity ? "∞" : quota - used;
-  const canSend = quota === Infinity || used < quota;
 
   /* Auto-grow textarea */
   useEffect(() => {
@@ -74,11 +61,10 @@ export default function AIBar({ onSend }) {
   }, []);
 
   const send = () => {
-    if (!value.trim() || !canSend || streaming) return;
+    if (!value.trim() || isGenerating) return;
 
     const prompt = value.trim();
     setValue("");
-    setUsed((u) => u + 1);
 
     onSend?.(prompt);
   };
@@ -101,30 +87,36 @@ export default function AIBar({ onSend }) {
           value={value}
           onChange={(e) => setValue(e.target.value)}
           onKeyDown={onKeyDown}
-          placeholder={
-            canSend
-              ? "Message IdeaCodex…"
-              : "AI quota reached — upgrade to continue"
-          }
-          disabled={!canSend}
+          placeholder="Describe your idea or situation…"
+          aria-label="Message"
           rows={1}
         />
 
         <div className="ai-actions">
-          <button
-            className="btn-send"
-            onClick={send}
-            disabled={!canSend || streaming}
-            title="Send"
-          >
-            ➤
-          </button>
+          {!isGenerating && <VoiceButton value={value} onChange={setValue} />}
+          {isGenerating ? (
+            <button className="btn-send" onClick={onStop} title="Stop" aria-label="Stop">
+              ■
+            </button>
+          ) : (
+            <button
+              className="btn-send"
+              onClick={send}
+              disabled={!value.trim()}
+              title="Send"
+              aria-label="Send"
+            >
+              ➤
+            </button>
+          )}
         </div>
       </div>
 
       <div className="ai-bar-meta">
-        <span>Tier: {tier.toUpperCase()}</span>
-        <span>Credits left: {remaining}</span>
+        <span>
+          Your messages go to Anthropic’s AI, which can be wrong.
+          {voiceSupported && " Voice typing uses your browser’s speech service."}
+        </span>
       </div>
     </div>
   );

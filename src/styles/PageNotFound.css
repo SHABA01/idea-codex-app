@@ -1,4 +1,5 @@
 .pnf {
+  isolation: isolate;
   position: relative;
   display: flex;
   justify-content: center;

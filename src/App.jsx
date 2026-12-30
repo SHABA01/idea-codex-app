@@ -23,6 +23,7 @@ import Collab from "./pages/Collaborations";
 import Profile from "./pages/Profile";
 import Settings from "./pages/Settings";
 
+import CheckPage from "./pages/Check";
 import PageNotFound from "./pages/PageNotFound";
 // import ProcessLoader from "./components/loaders/ProcessLoader";
 // import SplashRouteWrapper from "./routes/SplashRouteWrapper";
@@ -38,6 +39,8 @@ const App = () => {
             <Route path="/" element={<LandingPage />} />
             <Route path="/auth/:mode" element={<AuthPage />} />
             <Route path="/choice" element={<ChoiceModal />} />
+
+            <Route path="/check" element={<CheckPage />} />
 
             {/* Internal app pages */}
             <Route element={<AppLayout />}>

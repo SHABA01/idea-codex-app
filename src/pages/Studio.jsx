@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { useStudioProjects } from "../hooks/useStudioProjects";
 import { useStudioTool } from "../hooks/useStudioTool";
 
@@ -10,11 +10,33 @@ import FlyoutFooter from "../components/studio/layout/FlyoutFooter";
 import StudioCanvas from "../components/studio/canvas/StudioCanvas";
 import ToolRenderer from "../components/studio/tools/ToolRenderer";
 import AIBar from "../components/studio/assistants/AIBar";
-import { mockAIResponse } from "../components/studio/assistants/mockAI";
+import TesterCodeForm from "../components/TesterCodeForm";
+import { useThinkingChat } from "../hooks/useThinkingChat";
+import { useTesterCode } from "../utils/api";
+import { modes } from "../modes/modeConfig";
 import toolRegistry from "../components/studio/tools/ToolRegistry";
 
 export default function Studio() {
-  const { project, addBlock } = useStudioProjects();
+  const { project, isSaved, addBlock, updateBlock, clearChat } = useStudioProjects();
+  const [modeId, setModeId] = useState(modes[0].id);
+  const [code, setCode] = useTesterCode();
+  const [codeError, setCodeError] = useState("");
+
+  const chat = useThinkingChat({
+    blocks: project.blocks,
+    addBlock,
+    updateBlock,
+    code,
+    onBadCode: () => {
+      setCode("");
+      setCodeError("That code didn't work. Check it and try again.");
+    }
+  });
+
+  // Tool results show in every mode; each mode has its own chat
+  const visibleBlocks = project.blocks.filter(
+    (b) => b.role === "tool" || b.modeId === modeId
+  );
 
   const tool = useStudioTool({
     toolRegistry,
@@ -27,6 +49,18 @@ export default function Studio() {
       topbar={
         <StudioTopbar
           projectName={project.name}
+          isSaved={isSaved}
+          lastUpdated={project.lastUpdated}
+          modeId={modeId}
+          onChangeMode={(next) => {
+            chat.stop();
+            setModeId(next);
+          }}
+          canClear={project.blocks.some((b) => b.modeId === modeId)}
+          onClearChat={() => {
+            chat.stop();
+            clearChat(modeId);
+          }}
           onOpenTools={tool.openLauncher}
         />
       }
@@ -37,7 +71,7 @@ export default function Studio() {
           onSelectTool={tool.openTool}
         />
       }
-      canvas={<StudioCanvas blocks={project.blocks} />}
+      canvas={<StudioCanvas key={modeId} blocks={visibleBlocks} mode={modes.find((m) => m.id === modeId)} isTyping={chat.isGenerating} />}
       flyout={
         tool.activeTool && (
           <ToolFlyout
@@ -63,24 +97,15 @@ export default function Studio() {
         )
       }
       aiBar={
-        <AIBar
-          onSend={(text) => {
-            // 1️⃣ User message
-            const userBlock = {
-              id: Date.now().toString(),
-              role: "user",
-              content: text,
-              createdAt: Date.now()
-            };
-          
-            addBlock(userBlock);
-          
-            // 2️⃣ Mock AI response
-            setTimeout(() => {
-              addBlock(mockAIResponse(text));
-            }, 600);
-          }}
-        />
+        code ? (
+          <AIBar
+            isGenerating={chat.isGenerating}
+            onSend={(text) => chat.send(modeId, text)}
+            onStop={chat.stop}
+          />
+        ) : (
+          <TesterCodeForm onSave={setCode} error={codeError} />
+        )
       }
     />
   );

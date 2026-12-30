@@ -1,4 +1,5 @@
 import React from "react";
+import { modes } from "../../../modes/modeConfig";
 import "../../../styles/StudioTopbar.css";
 
 /**
@@ -10,25 +11,48 @@ import "../../../styles/StudioTopbar.css";
 export default function StudioTopbar({
   projectName,
   status,
-  lastSaved,
+  isSaved,
+  lastUpdated,
+  modeId,
+  onChangeMode,
+  canClear,
+  onClearChat,
   onOpenTools
 }) {
+  const lastSaved =
+    lastUpdated &&
+    new Date(lastUpdated).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  const saveText = !isSaved
+    ? "Could not save in this browser"
+    : lastSaved
+    ? `Saved in this browser ${lastSaved}`
+    : "Not saved yet";
+
   return (
     <div className="studio-project-meta">
       <div className="meta-left">
         <h2>{projectName || "Untitled Project"}</h2>
         <span className="project-status">{status || "Draft"}</span>
-        <span className="last-saved">
-          {lastSaved ? `Saved ${lastSaved}` : "Not saved yet"}
-        </span>
+        <span className="last-saved">{saveText}</span>
       </div>
 
       <div className="meta-right">
-        
-        {/* More later features */}
-        {/*<span className="last-saved">
-          {lastSaved ? `Saved ${lastSaved}` : "Not saved yet"}
-        </span>*/}
+        <label className="mode-picker">
+          <span>Thinking mode</span>
+          <select value={modeId} onChange={(e) => onChangeMode(e.target.value)}>
+            {modes.map((mode) => (
+              <option key={mode.id} value={mode.id}>
+                {mode.label}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        {canClear && (
+          <button className="clear-chat-btn" onClick={onClearChat}>
+            Clear chat
+          </button>
+        )}
 
         <button
           className="open-launcher-btn"

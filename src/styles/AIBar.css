@@ -120,8 +120,7 @@
   justify-content: space-between;
   padding: 0 6px;
   font-size: 0.7rem;
-  font-weight: 600;
-  color: var(--accent-gold);
+  color: var(--text-secondary);
 }
 
 .ai-bar-meta span {

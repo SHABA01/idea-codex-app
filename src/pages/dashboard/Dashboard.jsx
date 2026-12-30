@@ -49,6 +49,9 @@ const Dashboard = () => {
 
   return (
     <div className="dashboard-root">
+      <p className="dashboard-note">
+        These are sample numbers, to show what your dashboard will look like. They are not your results.
+      </p>
       {dashboardConfig.map((section) => {
         if (!section.visibleFor.includes(tier)) return null;
 
@@ -90,7 +93,7 @@ const Dashboard = () => {
                       >
                         <DashboardPanel
                           title={widget.title}
-                          badge={state.badge}
+                          badge="Sample"
                         >
                           <Widget />
                         </DashboardPanel>

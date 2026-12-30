@@ -26,11 +26,6 @@ const ChoiceModal = () => {
     navigate("/studio");
   };
 
-  const handleCommunityLive = () => {
-    switchMode("live");
-    navigate("/community");
-  };
-
   const handleDashboardLive = () => {
     switchMode("live");
     navigate("/dashboard");
@@ -108,17 +103,12 @@ const ChoiceModal = () => {
           <div className="choice-left-inner">
             <h2 className="left-eyebrow">Welcome back</h2>
             <h1 id="choice-title" className="left-title">
-              Turn your concept into reality
+              Think your idea through
             </h1>
             <p className="left-lead">
-              You can jump straight into the Idea Studio to start building,
-              explore the community feed, or complete your profile for a better
-              personalized experience.
+              Take an idea into the Studio and let it be challenged, or check
+              a funding application before you send it.
             </p>
-            <div className="left-cta-hint">
-              <span className="dot" /> Profile completion increases discovery
-              and credibility.
-            </div>
           </div>
         </aside>
 
@@ -152,15 +142,15 @@ const ChoiceModal = () => {
                 onClick={handleStudioLive}
               >
                 Go to Idea Studio
-                <small className="muted">Start creating ideas</small>
+                <small className="muted">Test an idea before you spend on it</small>
               </button>
 
               <button
                 className="btn-community-choice wide"
-                onClick={handleCommunityLive}
+                onClick={() => navigate("/check")}
               >
-                Open Community Feed
-                <small className="muted">Catch up with posts & ideas</small>
+                Check an Application
+                <small className="muted">Find the weak points before the judges</small>
               </button>
 
               <button
@@ -172,18 +162,12 @@ const ChoiceModal = () => {
               </button>
 
               <button
-                className="btn-dashboard-choice wide"
+                className="btn-profile-choice wide"
                 onClick={handleDashboardLive}
               >
                 Maybe Later
                 <small className="muted">Take me to Dashboard</small>
               </button>
-            </div>
-
-            <div className="choice-footer">
-              <a href="/help">Need help?</a>
-              <span className="divider">•</span>
-              <a href="/privacy">Privacy</a>
             </div>
           </section>
         </main>

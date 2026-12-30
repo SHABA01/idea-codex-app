@@ -14,11 +14,6 @@ const Hero = () => {
     navigate("/studio");
   };
 
-  const handleMarketDemo = () => {
-    switchMode("demo");
-    navigate("/market/gallery");
-  };
-
   return (
     <section className="hero">
       {/* The dynamic background */}
@@ -26,16 +21,19 @@ const Hero = () => {
 
       {/* The floating content */}
       <div className="hero-content">
-        <h1>Turning Concepts Into Reality</h1>
-        <p>AI-powered platform for creators, innovators, and dreamers.</p>
+        <h1>Think your idea through before you spend money on it</h1>
+        <p>
+          IdeaCodex challenges your idea, shows you the weak points, and helps you decide the next step before
+          you pay for it or present it.
+        </p>
 
         <div className="hero-buttons">
           <button className="btn-explore-studio" onClick={handleStudioDemo}>
-            Explore Studio
+            Think it through
           </button>
 
-          <button className="btn-explore-market" onClick={handleMarketDemo}>
-            Explore Marketplace
+          <button className="btn-explore-market" onClick={() => navigate("/check")}>
+            Check a funding application
           </button>
         </div>
       </div>

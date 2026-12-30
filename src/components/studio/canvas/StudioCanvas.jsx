@@ -4,7 +4,7 @@ import "../../../styles/StudioCanvas.css";
 
 const NEAR_BOTTOM_PX = 80;
 
-export default function StudioCanvas({ blocks = [], isTyping = false }) {
+export default function StudioCanvas({ blocks = [], isTyping = false, mode }) {
   const isEmpty = blocks.length === 0;
 
   const timelineRef = useRef(null);
@@ -87,6 +87,17 @@ export default function StudioCanvas({ blocks = [], isTyping = false }) {
   }, [blocks.length, isTyping]);
 
   /* =========================
+     Follow an answer while it is being written
+     ========================= */
+  const lastBlock = blocks[blocks.length - 1];
+  const answerLength = lastBlock?.role === "ai" ? lastBlock.content.length : 0;
+
+  useEffect(() => {
+    if (!isTyping || !allowAutoScrollRef.current) return;
+    bottomRef.current?.scrollIntoView();
+  }, [answerLength, isTyping]);
+
+  /* =========================
      Empty state
      ========================= */
   if (isEmpty) {
@@ -94,9 +105,9 @@ export default function StudioCanvas({ blocks = [], isTyping = false }) {
       <div className="studio-canvas">
         <div className="canvas-empty">
           <div className="canvas-empty-inner">
-            <p className="primary">Your canvas is empty</p>
+            <p className="primary">{mode.label}</p>
             <p className="secondary">
-              Start by launching a tool or sending a message
+              {mode.hint}. Describe your idea below, or open Tools to work out the details first.
             </p>
           </div>
         </div>
@@ -129,7 +140,7 @@ export default function StudioCanvas({ blocks = [], isTyping = false }) {
           );
         })}
 
-        {isTyping && (
+        {isTyping && lastBlock?.role !== "ai" && (
           <div className="msg-row left">
             <div className="msg ai typing">
               <span className="dot" />

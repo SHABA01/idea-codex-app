@@ -28,7 +28,7 @@ export default function ChatBubble({
   highlightable = false
 }) {
   const contentRef = React.useRef(null);
-  const [expanded, setExpanded] = React.useState(false);
+  const [expanded, setExpanded] = React.useState(block.role === "ai"); // answers show in full
   const [overflowing, setOverflowing] = React.useState(false);
 
   React.useEffect(() => {
@@ -39,7 +39,7 @@ export default function ChatBubble({
   return (
     <div className={`msg-row ${isMine ? "right" : "left"}`}>
       <div
-        className={`msg ${block.role} ${isGrouped ? "grouped" : ""}`}
+        className={`msg ${block.role} ${block.isError ? "error" : ""} ${isGrouped ? "grouped" : ""}`}
         data-sender={block.senderId}
       >
         {!isGrouped && (
@@ -75,6 +75,7 @@ export default function ChatBubble({
         )}
 
         <div className={`msg-meta ${expanded ? "expanded" : ""}`}>
+          {block.note && `${block.note} · `}
           {getTimestamp(block)}
         </div>
 
