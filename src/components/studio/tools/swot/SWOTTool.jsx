@@ -1,10 +1,12 @@
 import { useState } from "react";
 import ToolStepShell from "../common/ToolStepShell";
+import { useToolOutput } from "../../../../hooks/useToolOutput";
 import { swotSchema } from "./swotSchema";
 
-export default function SWOTTool({ onInsert }) {
+export default function SWOTTool({ onDraftChange, onReadyChange }) {
   const [data, setData] = useState(swotSchema.outputShape);
   const update = (k, v) => setData(d => ({ ...d, [k]: v }));
+  useToolOutput({ schema: swotSchema, data, onDraftChange, onReadyChange });
 
   return (
     <ToolStepShell title="SWOT Generator">

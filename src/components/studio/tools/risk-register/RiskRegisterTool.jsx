@@ -1,10 +1,12 @@
 import { useState } from "react";
 import ToolStepShell from "../common/ToolStepShell";
+import { useToolOutput } from "../../../../hooks/useToolOutput";
 import { riskRegisterSchema } from "./riskRegisterSchema";
 
-export default function RiskRegisterTool({ onInsert }) {
+export default function RiskRegisterTool({ onDraftChange, onReadyChange }) {
   const [data, setData] = useState(riskRegisterSchema.outputShape);
   const update = (k, v) => setData(d => ({ ...d, [k]: v }));
+  useToolOutput({ schema: riskRegisterSchema, data, onDraftChange, onReadyChange });
 
   return (
     <ToolStepShell title="Risk Register">

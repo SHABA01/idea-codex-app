@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from "react";
-import toolRegistry from "../tools/toolRegistry";
+import toolRegistry from "../tools/ToolRegistry";
 import { useAppAccess } from "../../../contexts/AppAccessContext";
 import { isTierBelow } from "../../../utils/tierOrder";
 import "../../../styles/StudioToolLauncher.css";

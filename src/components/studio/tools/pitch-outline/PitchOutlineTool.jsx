@@ -1,10 +1,12 @@
 import { useState } from "react";
 import ToolStepShell from "../common/ToolStepShell";
+import { useToolOutput } from "../../../../hooks/useToolOutput";
 import { pitchOutlineSchema } from "./pitchOutlineSchema";
 
-export default function PitchOutlineTool({ onInsert }) {
+export default function PitchOutlineTool({ onDraftChange, onReadyChange }) {
   const [data, setData] = useState(pitchOutlineSchema.outputShape);
   const update = (k, v) => setData(d => ({ ...d, [k]: v }));
+  useToolOutput({ schema: pitchOutlineSchema, data, onDraftChange, onReadyChange });
 
   return (
     <ToolStepShell title="Pitch Outline">

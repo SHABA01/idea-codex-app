@@ -14,7 +14,7 @@ import EarningsWidget from "../../widgets/dashboard/EarningsWidget";
 import InsightsWidget from "../../widgets/dashboard/InsightsWidget";
 import PerformanceWidget from "../../widgets/dashboard/PerformanceWidget";
 
-import "../../styles/dashboard.css";
+import "../../styles/Dashboard.css";
 
 const widgetRegistry = {
   stats: StatsWidget,

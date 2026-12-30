@@ -1,4 +1,4 @@
-import "../../styles/accessgate.css";
+import "../../styles/AccessGate.css";
 
 const LockedOverlay = ({ label }) => {
   return (

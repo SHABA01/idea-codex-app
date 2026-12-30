@@ -1,10 +1,12 @@
 import { useState } from "react";
 import ToolStepShell from "../common/ToolStepShell";
+import { useToolOutput } from "../../../../hooks/useToolOutput";
 import { onePagerSchema } from "./onePagerSchema";
 
-export default function OnePagerTool({ onInsert }) {
+export default function OnePagerTool({ onDraftChange, onReadyChange }) {
   const [data, setData] = useState(onePagerSchema.outputShape);
   const update = (k, v) => setData(d => ({ ...d, [k]: v }));
+  useToolOutput({ schema: onePagerSchema, data, onDraftChange, onReadyChange });
 
   return (
     <ToolStepShell title="One-Pager">

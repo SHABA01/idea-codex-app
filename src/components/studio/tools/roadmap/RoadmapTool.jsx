@@ -1,10 +1,12 @@
 import { useState } from "react";
 import ToolStepShell from "../common/ToolStepShell";
+import { useToolOutput } from "../../../../hooks/useToolOutput";
 import { roadmapSchema } from "./roadmapSchema";
 
-export default function RoadmapTool({ onInsert }) {
+export default function RoadmapTool({ onDraftChange, onReadyChange }) {
   const [data, setData] = useState(roadmapSchema.outputShape);
   const update = (k, v) => setData(d => ({ ...d, [k]: v }));
+  useToolOutput({ schema: roadmapSchema, data, onDraftChange, onReadyChange });
 
   return (
     <ToolStepShell title="Roadmap Generator">

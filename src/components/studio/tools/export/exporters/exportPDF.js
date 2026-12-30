@@ -1,24 +1,26 @@
+import { blockTitle } from "./blockTitle";
+
 export function exportToPDF(project) {
   if (!project?.blocks?.length) return;
 
   const html = `
     <html>
       <head>
-        <title>${project.title || "IdeaCodex Export"}</title>
+        <title>${project.name || "IdeaCodex Export"}</title>
         <style>
           body { font-family: Arial, sans-serif; padding: 40px; }
           h1 { border-bottom: 2px solid #ccc; }
           h2 { margin-top: 24px; }
-          pre { background: #f5f5f5; padding: 12px; }
+          pre { background: #f5f5f5; padding: 12px; white-space: pre-wrap; }
         </style>
       </head>
       <body>
-        <h1>${project.title || "IdeaCodex Project"}</h1>
+        <h1>${project.name || "IdeaCodex Project"}</h1>
         ${project.blocks
           .map(
             (b) => `
-          <h2>${b.title}</h2>
-          <pre>${formatContent(b.content)}</pre>
+          <h2>${escapeHtml(blockTitle(b))}</h2>
+          <pre>${escapeHtml(formatContent(b.content))}</pre>
         `
           )
           .join("")}
@@ -32,6 +34,13 @@ export function exportToPDF(project) {
 
   win.focus();
   win.print();
+}
+
+function escapeHtml(text) {
+  return text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
 }
 
 function formatContent(content) {

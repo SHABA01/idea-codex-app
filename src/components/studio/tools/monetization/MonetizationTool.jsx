@@ -1,14 +1,13 @@
 import { useState } from "react";
 import ToolStepShell from "../common/ToolStepShell";
+import { useToolOutput } from "../../../../hooks/useToolOutput";
 import { monetizationSchema } from "./monetizationSchema";
 
-export default function MonetizationTool({ onInsert }) {
+export default function MonetizationTool({ onDraftChange, onReadyChange }) {
   const [data, setData] = useState(monetizationSchema.outputShape);
 
   const update = (k, v) => setData(d => ({ ...d, [k]: v }));
-
-  const insert = () =>
-    onInsert({ tool: monetizationSchema.id, title: monetizationSchema.title, content: data });
+  useToolOutput({ schema: monetizationSchema, data, onDraftChange, onReadyChange });
 
   return (
     <ToolStepShell title="Monetization Model">

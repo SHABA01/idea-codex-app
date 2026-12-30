@@ -1,10 +1,12 @@
 import { useState } from "react";
 import ToolStepShell from "../common/ToolStepShell";
+import { useToolOutput } from "../../../../hooks/useToolOutput";
 import { targetAudienceSchema } from "./targetAudienceSchema";
 
-export default function TargetAudienceTool({ onInsert }) {
+export default function TargetAudienceTool({ onDraftChange, onReadyChange }) {
   const [data, setData] = useState(targetAudienceSchema.outputShape);
   const update = (k, v) => setData(d => ({ ...d, [k]: v }));
+  useToolOutput({ schema: targetAudienceSchema, data, onDraftChange, onReadyChange });
 
   return (
     <ToolStepShell title="Target Audience Profiler">

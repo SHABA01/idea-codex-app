@@ -1,8 +1,9 @@
 import { useState } from "react";
 import ToolStepShell from "../common/ToolStepShell";
+import { useToolOutput } from "../../../../hooks/useToolOutput";
 import { marketSnapshotSchema } from "./marketSnapshotSchema";
 
-export default function MarketSnapshotTool({ onInsert, idea }) {
+export default function MarketSnapshotTool({ onDraftChange, onReadyChange }) {
   const [data, setData] = useState({
     targetCustomer: "",
     customerContext: "",
@@ -16,20 +17,12 @@ export default function MarketSnapshotTool({ onInsert, idea }) {
     setData((d) => ({ ...d, [field]: value }));
   };
 
-  const handleInsert = () => {
-    onInsert({
-      tool: marketSnapshotSchema.id,
-      title: marketSnapshotSchema.title,
-      content: {
-        targetCustomer: data.targetCustomer,
-        customerContext: data.customerContext,
-        marketStage: data.marketStage,
-        demandDrivers: data.demandDrivers,
-        existingBehaviors: data.existingBehaviors,
-        whyNow: data.whyNow
-      }
-    });
-  };
+  useToolOutput({
+    schema: marketSnapshotSchema,
+    data,
+    onDraftChange,
+    onReadyChange
+  });
 
   return (
     <ToolStepShell title="Market Snapshot">

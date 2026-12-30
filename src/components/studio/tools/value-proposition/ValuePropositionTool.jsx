@@ -1,10 +1,12 @@
 import { useState } from "react";
 import ToolStepShell from "../common/ToolStepShell";
+import { useToolOutput } from "../../../../hooks/useToolOutput";
 import { valuePropositionSchema } from "./valuePropositionSchema";
 
-export default function ValuePropositionTool({ onInsert }) {
+export default function ValuePropositionTool({ onDraftChange, onReadyChange }) {
   const [data, setData] = useState(valuePropositionSchema.outputShape);
   const update = (k, v) => setData(d => ({ ...d, [k]: v }));
+  useToolOutput({ schema: valuePropositionSchema, data, onDraftChange, onReadyChange });
 
   return (
     <ToolStepShell title="Value Proposition Designer">

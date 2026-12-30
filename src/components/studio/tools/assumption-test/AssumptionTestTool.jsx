@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import ToolStepShell from "../common/ToolStepShell";
+import { useToolOutput } from "../../../../hooks/useToolOutput";
 import { assumptionTestSchema } from "./assumptionTestSchema";
 
 /**
@@ -11,7 +12,7 @@ import { assumptionTestSchema } from "./assumptionTestSchema";
  * Output:
  * Structured assumption objects with risk and validation paths.
  */
-export default function AssumptionTestTool({ onInsert }) {
+export default function AssumptionTestTool({ onDraftChange, onReadyChange }) {
   const [assumptions, setAssumptions] = useState([
     {
       id: crypto.randomUUID(),
@@ -43,18 +44,19 @@ export default function AssumptionTestTool({ onInsert }) {
     ]);
   };
 
-  const handleInsert = () => {
-    const payload = {
-      schema: assumptionTestSchema.id,
-      title: "Assumption Stress Test",
-      summary: assumptions
-        .filter(a => a.assumption.trim())
-        .map(a => `${a.assumption} (${a.riskLevel} risk)`),
-      data: assumptions.filter(a => a.assumption.trim())
-    };
+  const data = useMemo(
+    () => ({ assumptions: assumptions.filter((a) => a.assumption.trim()) }),
+    [assumptions]
+  );
+  const missing = data.assumptions.length ? [] : ["an assumption"];
 
-    onInsert(payload);
-  };
+  useToolOutput({
+    schema: assumptionTestSchema,
+    data,
+    missing,
+    onDraftChange,
+    onReadyChange
+  });
 
   return (
     <ToolStepShell title="Assumption Stress Test">

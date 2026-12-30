@@ -69,6 +69,12 @@ export default function StudioCanvas({ blocks = [], isTyping = false }) {
      New content handling
      ========================= */
   useEffect(() => {
+    // Always show what the user just sent or inserted themselves
+    const lastRole = blocks[blocks.length - 1]?.role;
+    if (lastRole === "user" || lastRole === "tool") {
+      allowAutoScrollRef.current = true;
+    }
+
     if (!allowAutoScrollRef.current) {
       setUnreadCount((c) => c + 1);
       return;
@@ -108,6 +114,7 @@ export default function StudioCanvas({ blocks = [], isTyping = false }) {
           const prev = blocks[index - 1];
           const isGrouped =
             prev &&
+            block.role !== "tool" && // each tool result keeps its own header
             prev.senderId === block.senderId &&
             prev.role === block.role;
 

@@ -12,6 +12,16 @@
   align-self: center;
 }
 
+.flyout-footer .tool-hint {
+  display: block;
+  margin-right: 10px;
+}
+
+.flyout-insert-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 .flyout-insert-btn {
   padding: 8px 12px;
   border-radius: 8px;
@@ -23,7 +33,7 @@
   transition: background 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
 }
 
-.flyout-insert-btn:hover {
+.flyout-insert-btn:hover:not(:disabled) {
   background: transparent;
   color: var(--accent-gold);
   box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.25);

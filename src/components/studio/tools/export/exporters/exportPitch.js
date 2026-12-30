@@ -1,14 +1,16 @@
+import { blockTitle } from "./blockTitle";
+
 export function exportToPitch(project) {
   if (!project?.blocks?.length) return;
 
   const pitch = {
-    title: project.title || "Pitch Deck",
+    title: project.name || "Pitch Deck",
     slides: []
   };
 
   project.blocks.forEach((block) => {
     pitch.slides.push({
-      slideTitle: block.title,
+      slideTitle: blockTitle(block),
       content:
         typeof block.content === "string"
           ? block.content
@@ -18,7 +20,7 @@ export function exportToPitch(project) {
 
   downloadFile(
     JSON.stringify(pitch, null, 2),
-    `${project.title || "pitch"}.json`,
+    `${project.name || "pitch"}.json`,
     "application/json"
   );
 }

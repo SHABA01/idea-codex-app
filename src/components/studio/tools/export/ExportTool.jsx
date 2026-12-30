@@ -7,10 +7,10 @@ import { useAppAccess } from "../../../../contexts/AppAccessContext";
 export default function ExportTool({ project }) {
   const { tier } = useAppAccess();
 
-  if (!project) {
+  if (!project?.blocks?.length) {
     return (
       <ToolStepShell title="Export">
-        <p className="studio-muted">No active project to export.</p>
+        <p className="studio-muted">Your canvas is empty. Add something to it first, then export.</p>
       </ToolStepShell>
     );
   }

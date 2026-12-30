@@ -1,8 +1,12 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import ToolStepShell from "../common/ToolStepShell";
+import { useToolOutput } from "../../../../hooks/useToolOutput";
 import { featurePrioritizerSchema } from "./featurePrioritizerSchema";
 
-export default function FeaturePrioritizerTool({ onInsert }) {
+const computeScore = (f) =>
+  ((f.reach * f.impact * f.confidence) / Math.max(f.effort, 1)).toFixed(2);
+
+export default function FeaturePrioritizerTool({ onDraftChange, onReadyChange }) {
   const [features, setFeatures] = useState([
     {
       name: "",
@@ -15,9 +19,9 @@ export default function FeaturePrioritizerTool({ onInsert }) {
   ]);
 
   const updateFeature = (index, field, value) => {
-    const next = [...features];
-    next[index][field] = value;
-    setFeatures(next);
+    setFeatures(
+      features.map((f, i) => (i === index ? { ...f, [field]: value } : f))
+    );
   };
 
   const addFeature = () => {
@@ -34,26 +38,25 @@ export default function FeaturePrioritizerTool({ onInsert }) {
     ]);
   };
 
-  const computeScore = (f) =>
-    ((f.reach * f.impact * f.confidence) / Math.max(f.effort, 1)).toFixed(2);
+  const data = useMemo(
+    () => ({
+      method: "RICE-lite",
+      prioritizedFeatures: features
+        .filter((f) => f.name.trim())
+        .map((f) => ({ ...f, score: Number(computeScore(f)) }))
+        .sort((a, b) => b.score - a.score)
+    }),
+    [features]
+  );
+  const missing = data.prioritizedFeatures.length ? [] : ["a feature name"];
 
-  const handleInsert = () => {
-    const scored = features
-      .map((f) => ({
-        ...f,
-        score: Number(computeScore(f))
-      }))
-      .sort((a, b) => b.score - a.score);
-
-    onInsert({
-      tool: featurePrioritizerSchema.id,
-      title: featurePrioritizerSchema.title,
-      content: {
-        method: "RICE-lite",
-        prioritizedFeatures: scored
-      }
-    });
-  };
+  useToolOutput({
+    schema: featurePrioritizerSchema,
+    data,
+    missing,
+    onDraftChange,
+    onReadyChange
+  });
 
   return (
     <ToolStepShell title="Feature Prioritizer">

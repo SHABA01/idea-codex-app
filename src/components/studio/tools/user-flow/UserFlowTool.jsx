@@ -1,10 +1,12 @@
 import { useState } from "react";
 import ToolStepShell from "../common/ToolStepShell";
+import { useToolOutput } from "../../../../hooks/useToolOutput";
 import { userFlowSchema } from "./userFlowSchema";
 
-export default function UserFlowTool({ onInsert }) {
+export default function UserFlowTool({ onDraftChange, onReadyChange }) {
   const [data, setData] = useState(userFlowSchema.outputShape);
   const update = (k, v) => setData(d => ({ ...d, [k]: v }));
+  useToolOutput({ schema: userFlowSchema, data, onDraftChange, onReadyChange });
 
   return (
     <ToolStepShell title="User Flow Draft">

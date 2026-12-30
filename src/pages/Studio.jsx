@@ -11,7 +11,7 @@ import StudioCanvas from "../components/studio/canvas/StudioCanvas";
 import ToolRenderer from "../components/studio/tools/ToolRenderer";
 import AIBar from "../components/studio/assistants/AIBar";
 import { mockAIResponse } from "../components/studio/assistants/mockAI";
-import toolRegistry from "../components/studio/tools/toolRegistry";
+import toolRegistry from "../components/studio/tools/ToolRegistry";
 
 export default function Studio() {
   const { project, addBlock } = useStudioProjects();
@@ -44,16 +44,18 @@ export default function Studio() {
             tool={tool.activeTool}
             onClose={tool.closeTool}
             footer={
-              <FlyoutFooter
-               status={tool.status}
-                onInsert={tool.insert}
-              />
+              tool.activeTool.insertable !== false && (
+                <FlyoutFooter
+                  status={tool.status}
+                  hint={tool.hint}
+                  onInsert={tool.insert}
+                />
+              )
             }
           >
             <ToolRenderer
               tool={tool.activeTool}
-              status={tool.status}
-              draft={tool.draft}
+              project={project}
               onUpdateDraft={tool.updateDraft}
               onReadyChange={tool.setReady}
             />

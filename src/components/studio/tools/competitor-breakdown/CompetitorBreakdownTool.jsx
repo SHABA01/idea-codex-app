@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import ToolStepShell from "../common/ToolStepShell";
+import { useToolOutput } from "../../../../hooks/useToolOutput";
 import { competitorBreakdownSchema } from "./competitorBreakdownSchema";
 
 /**
@@ -9,7 +10,7 @@ import { competitorBreakdownSchema } from "./competitorBreakdownSchema";
  * Systematically analyze direct and indirect competitors
  * across positioning, strengths, weaknesses, and differentiation.
  */
-export default function CompetitorBreakdownTool({ onInsert }) {
+export default function CompetitorBreakdownTool({ onDraftChange, onReadyChange }) {
   const [competitors, setCompetitors] = useState([
     {
       id: crypto.randomUUID(),
@@ -45,20 +46,19 @@ export default function CompetitorBreakdownTool({ onInsert }) {
     ]);
   };
 
-  const handleInsert = () => {
-    const valid = competitors.filter(c => c.name.trim());
+  const data = useMemo(
+    () => ({ competitors: competitors.filter((c) => c.name.trim()) }),
+    [competitors]
+  );
+  const missing = data.competitors.length ? [] : ["a competitor name"];
 
-    const payload = {
-      schema: competitorBreakdownSchema.id,
-      title: "Competitor Breakdown",
-      summary: valid.map(
-        c => `${c.name} (${c.type})`
-      ),
-      data: valid
-    };
-
-    onInsert(payload);
-  };
+  useToolOutput({
+    schema: competitorBreakdownSchema,
+    data,
+    missing,
+    onDraftChange,
+    onReadyChange
+  });
 
   return (
     <ToolStepShell title="Competitor Breakdown">

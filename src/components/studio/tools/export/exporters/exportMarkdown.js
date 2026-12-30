@@ -1,10 +1,12 @@
+import { blockTitle } from "./blockTitle";
+
 export function exportToMarkdown(project) {
   if (!project?.blocks?.length) return;
 
-  let md = `# ${project.title || "IdeaCodex Project"}\n\n`;
+  let md = `# ${project.name || "IdeaCodex Project"}\n\n`;
 
   project.blocks.forEach((block) => {
-    md += `## ${block.title}\n\n`;
+    md += `## ${blockTitle(block)}\n\n`;
 
     if (typeof block.content === "string") {
       md += `${block.content}\n\n`;
@@ -15,7 +17,7 @@ export function exportToMarkdown(project) {
     }
   });
 
-  downloadFile(md, `${project.title || "project"}.md`, "text/markdown");
+  downloadFile(md, `${project.name || "project"}.md`, "text/markdown");
 }
 
 function downloadFile(content, filename, type) {

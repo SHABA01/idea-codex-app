@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useCallback } from "react";
 
 /**
  * useStudioTool
@@ -14,6 +14,7 @@ export function useStudioTool({ toolRegistry, onInsertBlock }) {
   const [activeToolId, setActiveToolId] = useState(null);
   const [draft, setDraft] = useState(null);
   const [status, setStatus] = useState("draft"); // draft | ready | locked
+  const [hint, setHint] = useState(""); // what is still missing before insert
 
   const activeTool = useMemo(
     () => toolRegistry.find((t) => t.id === activeToolId) || null,
@@ -33,9 +34,13 @@ export function useStudioTool({ toolRegistry, onInsertBlock }) {
      ========================= */
 
   const openTool = (toolId) => {
-    setActiveToolId(toolId);
-    setDraft(null);
-    setStatus("draft");
+    // Reopening the open tool keeps what was typed
+    if (toolId !== activeToolId) {
+      setActiveToolId(toolId);
+      setDraft(null);
+      setStatus("draft");
+      setHint("");
+    }
     setLauncherOpen(false);
   };
 
@@ -43,31 +48,37 @@ export function useStudioTool({ toolRegistry, onInsertBlock }) {
     setActiveToolId(null);
     setDraft(null);
     setStatus("draft");
+    setHint("");
   };
 
   /* =========================
      Draft + insert
      ========================= */
 
-  const updateDraft = (nextDraft) => {
-    setDraft(nextDraft);
-    setStatus("ready");
-  };
+  // Stable identities: tools call these from effects
+  const updateDraft = useCallback((nextDraft) => setDraft(nextDraft), []);
+
+  const setReady = useCallback((isReady, nextHint = "") => {
+    setStatus(isReady ? "ready" : "draft");
+    setHint(nextHint);
+  }, []);
 
   const insert = () => {
-    if (!activeTool || !draft) return;
+    if (!activeTool || !draft || status !== "ready") return;
 
     onInsertBlock({
+      id: `${Date.now()}-${activeTool.id}`,
+      type: "section",
+      role: "tool",
       tool: activeTool.id,
-      title: activeTool.name,
-      content: draft
+      source: activeTool.name,
+      title: draft.title,
+      content: draft.content, // Markdown text
+      data: draft.data, // the same output, structured
+      createdAt: Date.now()
     });
 
     closeTool();
-  };
-
-  const setReady = (isReady) => {
-    setStatus(isReady ? "ready" : "draft");
   };
 
   return {
@@ -77,6 +88,7 @@ export function useStudioTool({ toolRegistry, onInsertBlock }) {
     isLauncherOpen,
     draft,
     status,
+    hint,
 
     /* launcher */
     openLauncher,

@@ -1,10 +1,12 @@
 import { useState } from "react";
 import ToolStepShell from "../common/ToolStepShell";
+import { useToolOutput } from "../../../../hooks/useToolOutput";
 import { problemValidatorSchema } from "./problemValidatorSchema";
 
-export default function ProblemValidatorTool({ onInsert }) {
+export default function ProblemValidatorTool({ onDraftChange, onReadyChange }) {
   const [data, setData] = useState(problemValidatorSchema.outputShape);
   const update = (k, v) => setData(d => ({ ...d, [k]: v }));
+  useToolOutput({ schema: problemValidatorSchema, data, onDraftChange, onReadyChange });
 
   return (
     <ToolStepShell title="Problem Validator">

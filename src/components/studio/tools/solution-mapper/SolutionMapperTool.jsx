@@ -1,10 +1,12 @@
 import { useState } from "react";
 import ToolStepShell from "../common/ToolStepShell";
+import { useToolOutput } from "../../../../hooks/useToolOutput";
 import { solutionMapperSchema } from "./solutionMapperSchema";
 
-export default function SolutionMapperTool({ onInsert }) {
+export default function SolutionMapperTool({ onDraftChange, onReadyChange }) {
   const [data, setData] = useState(solutionMapperSchema.outputShape);
   const update = (k, v) => setData(d => ({ ...d, [k]: v }));
+  useToolOutput({ schema: solutionMapperSchema, data, onDraftChange, onReadyChange });
 
   return (
     <ToolStepShell title="Solution Mapper">

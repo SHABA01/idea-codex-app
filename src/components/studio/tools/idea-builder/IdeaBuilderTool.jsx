@@ -1,26 +1,24 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import ToolStepShell from "../common/ToolStepShell";
+import { useToolOutput } from "../../../../hooks/useToolOutput";
 import { ideaBuilderSchema } from "./ideaBuilderSchema";
 import "../../../../styles/IdeaBuilderTool.css";
 
 export default function IdeaBuilderTool({
-  draft,
   onDraftChange,
   onReadyChange
 }) {
-  const [data, setData] = useState(
-    draft || {
-      ideaName: "",
-      oneLiner: "",
-      problemDescription: "",
-      whoItAffects: "",
-      currentAlternatives: "",
-      solutionDescription: "",
-      keyDifferentiator: "",
-      primaryValue: "",
-      secondaryValue: ""
-    }
-  );
+  const [data, setData] = useState({
+    ideaName: "",
+    oneLiner: "",
+    problemDescription: "",
+    whoItAffects: "",
+    currentAlternatives: "",
+    solutionDescription: "",
+    keyDifferentiator: "",
+    primaryValue: "",
+    secondaryValue: ""
+  });
 
   const update = (field, value) => {
     setData((d) => ({ ...d, [field]: value }));
@@ -28,46 +26,50 @@ export default function IdeaBuilderTool({
 
   const sectionCompletion = useMemo(() => {
     return {
-      core: Boolean(data.ideaName),
-      problem: Boolean(data.problemDescription),
-      solution: Boolean(data.solutionDescription),
-      value: Boolean(data.primaryValue)
+      core: Boolean(data.ideaName.trim()),
+      problem: Boolean(data.problemDescription.trim()),
+      solution: Boolean(data.solutionDescription.trim()),
+      value: Boolean(data.primaryValue.trim())
     };
   }, [data]);
 
   const completedCount = Object.values(sectionCompletion).filter(Boolean).length;
   const progressPercent = Math.round((completedCount / 4) * 100);
 
-  useEffect(() => {
-    const ready =
-      sectionCompletion.core &&
-      sectionCompletion.problem &&
-      sectionCompletion.solution;
-
-    onReadyChange?.(ready);
-
-    onDraftChange?.({
-      tool: ideaBuilderSchema.id,
-      title: ideaBuilderSchema.title,
-      content: {
-        ideaName: data.ideaName,
-        oneLiner: data.oneLiner,
-        problem: {
-          description: data.problemDescription,
-          whoItAffects: data.whoItAffects,
-          currentAlternatives: data.currentAlternatives
-        },
-        solution: {
-          description: data.solutionDescription,
-          keyDifferentiator: data.keyDifferentiator
-        },
-        value: {
-          primaryValue: data.primaryValue,
-          secondaryValue: data.secondaryValue
-        }
+  const output = useMemo(
+    () => ({
+      ideaName: data.ideaName,
+      oneLiner: data.oneLiner,
+      problem: {
+        description: data.problemDescription,
+        whoItAffects: data.whoItAffects,
+        currentAlternatives: data.currentAlternatives
+      },
+      solution: {
+        description: data.solutionDescription,
+        keyDifferentiator: data.keyDifferentiator
+      },
+      value: {
+        primaryValue: data.primaryValue,
+        secondaryValue: data.secondaryValue
       }
-    });
-  }, [data, sectionCompletion, onDraftChange, onReadyChange]);
+    }),
+    [data]
+  );
+
+  const missing = [
+    !sectionCompletion.core && "Idea name",
+    !sectionCompletion.problem && "Problem",
+    !sectionCompletion.solution && "Solution"
+  ].filter(Boolean);
+
+  useToolOutput({
+    schema: ideaBuilderSchema,
+    data: output,
+    missing,
+    onDraftChange,
+    onReadyChange
+  });
 
   return (
     <ToolStepShell>

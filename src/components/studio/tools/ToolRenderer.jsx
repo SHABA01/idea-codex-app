@@ -1,7 +1,6 @@
 export default function ToolRenderer({
   tool,
-  status,
-  draft,
+  project,
   onUpdateDraft,
   onReadyChange
 }) {
@@ -9,7 +8,7 @@ export default function ToolRenderer({
 
   return (
     <ToolComponent
-      draft={draft}
+      project={project}
       onDraftChange={onUpdateDraft}
       onReadyChange={onReadyChange}
     />

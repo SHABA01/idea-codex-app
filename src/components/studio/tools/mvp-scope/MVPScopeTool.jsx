@@ -1,11 +1,13 @@
 import { useState } from "react";
 import ToolStepShell from "../common/ToolStepShell";
+import { useToolOutput } from "../../../../hooks/useToolOutput";
 import { mvpScopeSchema } from "./mvpScopeSchema";
 
-export default function MVPScopeTool({ onInsert }) {
+export default function MVPScopeTool({ onDraftChange, onReadyChange }) {
   const [data, setData] = useState(mvpScopeSchema.outputShape);
 
   const update = (k, v) => setData(d => ({ ...d, [k]: v }));
+  useToolOutput({ schema: mvpScopeSchema, data, onDraftChange, onReadyChange });
 
   return (
     <ToolStepShell title="MVP Scope Builder">

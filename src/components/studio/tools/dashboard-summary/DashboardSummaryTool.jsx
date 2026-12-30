@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { dashboardSummarySchema } from "./dashboardSummarySchema";
 import ToolStepShell from "../common/ToolStepShell";
+import { useToolOutput } from "../../../../hooks/useToolOutput";
 
 /**
  * Dashboard Summary Tool
@@ -11,7 +12,7 @@ import ToolStepShell from "../common/ToolStepShell";
  *
  * This is an intentional executive abstraction layer.
  */
-export default function DashboardSummaryTool({ project, onInsert }) {
+export default function DashboardSummaryTool({ onDraftChange, onReadyChange }) {
   const [summary, setSummary] = useState({
     idea: "",
     market: "",
@@ -24,14 +25,17 @@ export default function DashboardSummaryTool({ project, onInsert }) {
     setSummary((s) => ({ ...s, [field]: value }));
   };
 
-  const handleInsert = () => {
-    onInsert({
-      tool: dashboardSummarySchema.id,
-      title: dashboardSummarySchema.title,
-      content: summary,
-      schema: dashboardSummarySchema
-    });
-  };
+  const missing = dashboardSummarySchema.fields
+    .filter((field) => field.required && !summary[field.key].trim())
+    .map((field) => field.label);
+
+  useToolOutput({
+    schema: dashboardSummarySchema,
+    data: summary,
+    missing,
+    onDraftChange,
+    onReadyChange
+  });
 
   return (
     <ToolStepShell title={dashboardSummarySchema.title}>

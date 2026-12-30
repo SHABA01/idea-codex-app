@@ -307,6 +307,7 @@ const toolRegistry = [
     name: "Export",
     icon: "fa-solid fa-file-export",
     Component: ExportTool,
+    insertable: false, // downloads files, so it adds nothing to the canvas
     visibleFor: ["demo", "live", "pro", "enterprise"],
     lockedBelow: "live",
     accessLevelByTier: {

@@ -1,4 +1,4 @@
-import "../../styles/dashboardpanel.css";
+import "../../styles/DashboardPanel.css";
 
 const DashboardPanel = ({ title, badge, children }) => {
   return (

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { executiveSummarySchema } from "./executiveSummarySchema";
 import ToolStepShell from "../common/ToolStepShell";
+import { useToolOutput } from "../../../../hooks/useToolOutput";
 
 /**
  * Executive Summary Tool
@@ -12,7 +13,7 @@ import ToolStepShell from "../common/ToolStepShell";
  * This is NOT a dashboard snippet.
  * This is a standalone executive artifact.
  */
-export default function ExecutiveSummaryTool({ onInsert }) {
+export default function ExecutiveSummaryTool({ onDraftChange, onReadyChange }) {
   const [data, setData] = useState({
     overview: "",
     problem: "",
@@ -28,14 +29,17 @@ export default function ExecutiveSummaryTool({ onInsert }) {
     setData((d) => ({ ...d, [field]: value }));
   };
 
-  const handleInsert = () => {
-    onInsert({
-      tool: executiveSummarySchema.id,
-      title: executiveSummarySchema.title,
-      content: data,
-      schema: executiveSummarySchema
-    });
-  };
+  const missing = Object.entries(executiveSummarySchema.fields)
+    .filter(([key, field]) => field.required && !data[key].trim())
+    .map(([, field]) => field.label);
+
+  useToolOutput({
+    schema: executiveSummarySchema,
+    data,
+    missing,
+    onDraftChange,
+    onReadyChange
+  });
 
   return (
     <ToolStepShell title={executiveSummarySchema.title}>
