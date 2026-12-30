@@ -1,32 +1,33 @@
 // src/App.jsx
-import React from "react";
+import React, { lazy, Suspense } from "react";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 
 import LandingPage from "./pages/LandingPage";
-import AuthPage from "./pages/AuthPage";
-import ChoiceModal from "./pages/ChoiceModal";
 
 import { LoaderProvider } from "./contexts/LoaderContext";
 import { AppAccessProvider } from "./contexts/AppAccessContext";
 
-import AppLayout from "./layouts/AppLayout";
-import StudioPage from "./pages/Studio";
-import Gallery from "./pages/Gallery";
-import Recommended from "./pages/Recommended";
-import Trending from "./pages/Trending";
-import Templates from "./pages/Templates";
-import Extensions from "./pages/Extensions";
-import AITools from "./pages/AITools";
-import Dashboard from "./pages/dashboard/Dashboard";
-import Community from "./pages/Community";
-import Collab from "./pages/Collaborations";
-import Profile from "./pages/Profile";
-import Settings from "./pages/Settings";
-
-import CheckPage from "./pages/Check";
-import PageNotFound from "./pages/PageNotFound";
 // import ProcessLoader from "./components/loaders/ProcessLoader";
 // import SplashRouteWrapper from "./routes/SplashRouteWrapper";
+
+// Each page loads when it is opened, so a phone on slow data gets only what it needs
+const AuthPage = lazy(() => import("./pages/AuthPage"));
+const ChoiceModal = lazy(() => import("./pages/ChoiceModal"));
+const StudioPage = lazy(() => import("./pages/Studio"));
+const Gallery = lazy(() => import("./pages/Gallery"));
+const Recommended = lazy(() => import("./pages/Recommended"));
+const Trending = lazy(() => import("./pages/Trending"));
+const Templates = lazy(() => import("./pages/Templates"));
+const Extensions = lazy(() => import("./pages/Extensions"));
+const AITools = lazy(() => import("./pages/AITools"));
+const Dashboard = lazy(() => import("./pages/dashboard/Dashboard"));
+const Community = lazy(() => import("./pages/Community"));
+const Collab = lazy(() => import("./pages/Collaborations"));
+const Profile = lazy(() => import("./pages/Profile"));
+const Settings = lazy(() => import("./pages/Settings"));
+const CheckPage = lazy(() => import("./pages/Check"));
+const PageNotFound = lazy(() => import("./pages/PageNotFound"));
+const AppLayout = lazy(() => import("./layouts/AppLayout"));
 
 const App = () => {
   return (
@@ -34,6 +35,7 @@ const App = () => {
       <AppAccessProvider>
         <Router>
 
+          <Suspense fallback={null}>
           <Routes>
             {/* Public pages */}
             <Route path="/" element={<LandingPage />} />
@@ -61,6 +63,7 @@ const App = () => {
             {/* Fallback */}
             <Route path="*" element={<PageNotFound />} />
           </Routes>
+          </Suspense>
 
           {/* <ProcessLoader /> */}
         </Router>
