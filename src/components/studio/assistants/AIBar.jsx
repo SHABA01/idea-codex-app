@@ -114,7 +114,7 @@ export default function AIBar({ onSend, onStop, isGenerating }) {
 
       <div className="ai-bar-meta">
         <span>
-          Your messages go to Anthropic’s AI, which can be wrong.
+          Your messages go to an AI run by Cloudflare. It can be wrong.
           {voiceSupported && " Voice typing uses your browser’s speech service."}
         </span>
       </div>

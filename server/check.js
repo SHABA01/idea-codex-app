@@ -1,4 +1,4 @@
-import { assertAccess, errorResponse, readJson, streamClaude, declined, UserError } from "./ai.js";
+import { askForJson, assertAccess, errorResponse, readJson, UserError } from "./ai.js";
 import { criteria, overallScore } from "./criteria.js";
 
 export const MIN_CHARS = 300;
@@ -40,27 +40,44 @@ const object = (properties) => ({
   additionalProperties: false
 });
 
-const FORMAT = {
-  type: "json_schema",
-  schema: object({
-    is_application: { type: "boolean" },
-    verdict: text,
-    strength: text,
-    scores: object(
-      Object.fromEntries(
-        criteria.map((c) => [c.id, object({ reason: text, score: { type: "integer" } })])
-      )
-    ),
-    weak_points: {
-      type: "array",
-      items: object({ title: text, quote: text, problem: text, fix: text })
-    },
-    questions: {
-      type: "array",
-      items: object({ question: text, why: text })
-    }
-  })
-};
+const SCHEMA = object({
+  is_application: { type: "boolean" },
+  verdict: text,
+  strength: text,
+  scores: object(
+    Object.fromEntries(
+      criteria.map((c) => [c.id, object({ reason: text, score: { type: "integer" } })])
+    )
+  ),
+  weak_points: {
+    type: "array",
+    items: object({ title: text, quote: text, problem: text, fix: text })
+  },
+  questions: {
+    type: "array",
+    items: object({ question: text, why: text })
+  }
+});
+
+const isText = (value) => typeof value === "string";
+const isListOf = (list, keys) =>
+  Array.isArray(list) && list.length > 0 && list.every((item) => item && keys.every((key) => isText(item[key])));
+
+/** The model is asked to follow the schema, but only this check makes sure of it. */
+export function isUsable(answer) {
+  if (answer?.is_application === false) return true;
+  return (
+    answer?.is_application === true &&
+    isText(answer.verdict) &&
+    answer.verdict.trim() !== "" &&
+    isText(answer.strength) &&
+    criteria.every(
+      ({ id }) => Number.isFinite(answer.scores?.[id]?.score) && isText(answer.scores[id].reason)
+    ) &&
+    isListOf(answer.weak_points, ["title", "quote", "problem", "fix"]) &&
+    isListOf(answer.questions, ["question", "why"])
+  );
+}
 
 const plain = (s) =>
   s.toLowerCase().replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, " ").trim();
@@ -106,27 +123,25 @@ export async function handleCheck(request) {
       throw new UserError(400, "too_long", `Keep it under ${MAX_CHARS} characters.`);
     }
 
-    const message = await streamClaude({
-      task: "check",
-      system: SYSTEM,
-      messages: [
-        {
-          role: "user",
-          content: `<application>\n${application}\n</application>\n\nAssess this application.`
-        }
-      ],
-      effort: "medium",
-      maxTokens: 16000,
-      format: FORMAT,
-      signal: request.signal
-    }).finalMessage();
+    const ask = () =>
+      askForJson({
+        system: SYSTEM,
+        messages: [
+          {
+            role: "user",
+            content: `<application>\n${application}\n</application>\n\nAssess this application.`
+          }
+        ],
+        schema: SCHEMA,
+        effort: "medium",
+        maxTokens: 12000,
+        signal: request.signal
+      });
 
-    if (message.stop_reason === "refusal") throw declined();
-    if (message.stop_reason !== "end_turn") {
-      throw new Error(`Unusable answer: ${message.stop_reason}`);
-    }
+    let answer = await ask();
+    if (!isUsable(answer)) answer = await ask();
+    if (!isUsable(answer)) throw new Error("Unusable answer");
 
-    const answer = JSON.parse(message.content.findLast((b) => b.type === "text").text);
     if (!answer.is_application) {
       throw new UserError(
         422,

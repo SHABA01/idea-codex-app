@@ -1,4 +1,4 @@
-import { assertAccess, declined, errorResponse, readJson, streamClaude, toUserError, UserError } from "./ai.js";
+import { assertAccess, errorResponse, readJson, streamText, toUserError, UserError } from "./ai.js";
 import { modePrompt } from "./modes.js";
 
 const MAX_MESSAGES = 20;
@@ -48,43 +48,28 @@ export async function handleThink(request) {
     const stop = new AbortController();
     request.signal?.addEventListener("abort", () => stop.abort());
 
-    const stream = streamClaude({
-      task: "think",
+    const words = streamText({
       system,
       messages,
       effort: "low",
       maxTokens: 4000,
       signal: stop.signal
     });
-    const events = stream[Symbol.asyncIterator]();
 
     // Read up to the first words before answering, so that a failure to start
     // reaches the browser as an error and not as an empty reply
-    const nextText = async () => {
-      for (;;) {
-        const { value, done } = await events.next();
-        if (done) return null;
-        if (value.type === "content_block_delta" && value.delta.type === "text_delta") {
-          return value.delta.text;
-        }
-        if (value.type === "message_delta" && value.delta.stop_reason === "refusal") {
-          throw declined();
-        }
-      }
-    };
-
-    let pending = await nextText();
-    if (pending === null) throw new Error("Empty answer");
+    let next = await words.next();
+    if (next.done) throw new Error("Empty answer");
 
     const encoder = new TextEncoder();
     return new Response(
       new ReadableStream({
         async pull(controller) {
           try {
-            const chunk = pending ?? (await nextText());
-            pending = null;
-            if (chunk === null) controller.close();
-            else controller.enqueue(encoder.encode(chunk));
+            const { value, done } = next ?? (await words.next());
+            next = null;
+            if (done) controller.close();
+            else controller.enqueue(encoder.encode(value));
           } catch (error) {
             controller.error(toUserError(error));
           }

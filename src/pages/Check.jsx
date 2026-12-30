@@ -130,9 +130,8 @@ export default function Check() {
             </button>
           </div>
           <p id="application-privacy" className="check-help">
-            IdeaCodex does not store your application. It is sent to Anthropic, the company whose AI does
-            the check, which may keep it for a limited time under its own policy. Your text stays in this tab until you
-            close it.
+            IdeaCodex does not store your application. It is sent to an AI run by Cloudflare, which says it
+            does not keep it or train AI on it. Your text stays in this tab until you close it.
             {voiceSupported &&
               " Voice typing uses your browser's speech service, which may send the sound to the browser's maker."}
           </p>

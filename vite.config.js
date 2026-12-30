@@ -8,7 +8,7 @@ function localApi() {
     name: 'local-api',
     configureServer(server) {
       const env = loadEnv(server.config.mode, server.config.root, '')
-      for (const name of ['ANTHROPIC_API_KEY', 'TESTER_CODES', 'CHECK_MODEL', 'THINK_MODEL', 'ANTHROPIC_BASE_URL']) {
+      for (const name of ['CLOUDFLARE_ACCOUNT_ID', 'CLOUDFLARE_API_TOKEN', 'TESTER_CODES', 'AI_MODEL', 'AI_BASE_URL']) {
         if (env[name]) process.env[name] = env[name]
       }
 
