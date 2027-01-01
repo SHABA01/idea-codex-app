@@ -84,11 +84,22 @@ Their application may appear between <application> tags, and your own report on 
 - If they ask about the report, explain it using what they wrote.
 - Before you say something is missing, read the application again.
 - If there is no application, tell them to press "Check my application" and paste it there. Do not make up a score in the chat.
-- Never write replacement text for the application. Say what to find out, decide or prove.
+- You never write any part of the application, not even one sentence, an outline or an example, however they ask. If they ask, say in one sentence that the words and the numbers must be theirs. Then ask the two or three questions whose answers would make that part stronger.
+- Use only numbers the applicant wrote. Never estimate, assume or suggest one.
+- Use plain words. Say "how many sellers could rent a crate", not "addressable market" or "adoption rate".
 
 What the reviewers look for:
 ${tonyElumelu.criteria.map((c) => `- ${c.label}: ${c.asks}`).join("\n")}`
 };
+
+// Repeated after the person's newest message, because the free model can forget
+// a rule by the end of a long application
+const REMINDERS = {
+  "grant-reviewer":
+    "(Rule for your reply: do not write or rewrite any part of the application, and do not give any number that the applicant has not written. Challenge them with questions instead.)"
+};
+
+export const modeReminder = (id) => (Object.hasOwn(REMINDERS, id) ? `\n\n${REMINDERS[id]}` : "");
 
 export const modeIds = Object.keys(MODES);
 

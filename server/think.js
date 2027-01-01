@@ -1,5 +1,5 @@
 import { assertAccess, errorResponse, readJson, streamText, toUserError, UserError } from "./ai.js";
-import { modePrompt } from "./modes.js";
+import { modePrompt, modeReminder } from "./modes.js";
 
 const MAX_MESSAGES = 20;
 const MAX_CHARS = 40000;
@@ -41,6 +41,7 @@ export async function handleThink(request) {
       throw new UserError(400, "too_long", "This conversation is too long. Clear this mode's chat and start again.");
     }
     messages[0] = { role: "user", content: background + messages[0].content };
+    messages.at(-1).content += modeReminder(body.mode);
 
     // Stops the AI, and its cost, when the reader presses stop or leaves
     const stop = new AbortController();
