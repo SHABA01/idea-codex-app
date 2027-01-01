@@ -1,13 +1,12 @@
 import { CheckerError, createChecker } from "../checker/index.js";
-import tonyElumelu from "../checker/funders/tony-elumelu.js";
 import { askForJson, assertAccess, errorResponse, readJson, UserError } from "./ai.js";
-
-const check = createChecker({ funder: tonyElumelu, ask: askForJson });
+import { currentFunder } from "./criteria.js";
 
 export async function handleCheck(request) {
   try {
     assertAccess(request);
     const { application } = await readJson(request);
+    const check = createChecker({ funder: await currentFunder(request), ask: askForJson });
     return Response.json(await check(application, { signal: request.signal }));
   } catch (error) {
     if (error instanceof CheckerError) {

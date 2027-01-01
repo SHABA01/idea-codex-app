@@ -137,6 +137,7 @@ function buildReport(answer, application, { criteria, checklist }) {
     })),
     checklist: checklist && {
       title: checklist.title,
+      note: checklist.note,
       groups: checklist.groups.map(({ label, weight, questions }) => ({
         label,
         weight,

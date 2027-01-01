@@ -1,8 +1,8 @@
 /**
- * The Tony Elumelu Foundation publishes two tables, and does not say which one
- * it will use in 2027. `criteria` is the one on its FAQ page. `checklist` is
- * the one it gave the firms that reviewed the 2025 and 2026 applications.
- * What assessors look for is in our own words.
+ * The Tony Elumelu Foundation publishes two tables. `criteria` is the one on its
+ * FAQ page. `checklist` is the one it gave the firms that reviewed the 2025 and
+ * 2026 applications. For 2027 it says it will give reviewers its own scoring
+ * guide, which it has not published. What assessors look for is in our words.
  */
 export default {
   id: "tony-elumelu",
@@ -12,16 +12,13 @@ export default {
       id: "faq",
       title: "Selection criteria and weights",
       url: "https://www.tonyelumelufoundation.org/faq-tef-entrepreneurship-programme-selection-process",
-      readOn: "2027-01-01",
-      section: { from: "criterion: feasibility", to: "each application is screened" },
-      sha256: "1585c6400b83f3e37cd32090d97b24e4293dc64a1c440fe38722bb2533aaa151"
+      readOn: "2027-01-01"
     },
     {
       id: "review-2026",
       title: "Brief for the firms that reviewed 2026 applications",
       url: "https://www.tonyelumelufoundation.org/wp-content/uploads/dlm_uploads/2025/10/2026-TEF-APPLICATION-REVIEW-RFP.pdf",
-      readOn: "2027-01-01",
-      sha256: "51118fa9c032cd01e4128c5317707ae50de834b605e9f890dee84126d7cc1d99"
+      readOn: "2027-01-01"
     }
   ],
   assesses: "early-stage business grant applications in Africa",
@@ -71,6 +68,7 @@ export default {
 - 0 to 30: incoherent, or the topic is not covered.`,
   checklist: {
     source: "review-2026",
+    note: "For 2027, the foundation says it will give its reviewers a scoring guide that it has not published. These questions are the closest we have, so they are kept apart from the score.",
     title: "The 2026 reviewers' yes or no questions",
     groups: [
       {

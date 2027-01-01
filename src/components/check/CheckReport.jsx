@@ -70,8 +70,7 @@ export default function CheckReport({ report, previousScore, funder }) {
         <>
           <h2>{checklist.title}</h2>
           <p>
-            Your application answers {answered.filter((q) => q.met).length} of {answered.length}. The funder has
-            published both tables and does not say which one it will use, so this is kept apart from the score.
+            Your application answers {answered.filter((q) => q.met).length} of {answered.length}. {checklist.note}
           </p>
           {checklist.groups.map((group) => (
             <div key={group.label}>

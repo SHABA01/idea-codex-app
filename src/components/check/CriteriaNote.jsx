@@ -9,6 +9,22 @@ const getStatus = () =>
 const showDate = (value) =>
   new Date(value).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
 
+function describe(result) {
+  const checkedOn = result && showDate(result.checkedAt);
+  switch (result?.status) {
+    case "same":
+      return `Last checked on ${checkedOn}: no changes.`;
+    case "updated":
+      return `The funder has changed its criteria. The change passed our checks, and scores use it. Last checked on ${checkedOn}.`;
+    case "settling":
+    case "drastic":
+    case "unclear":
+      return "The funder seems to have changed its page. Scores use the earlier criteria until the change is confirmed, so read the page yourself too.";
+    default:
+      return "";
+  }
+}
+
 /** Where the criteria come from, and whether the funder's pages still match them. */
 export default function CriteriaNote({ funder }) {
   const [status, setStatus] = useState(null);
@@ -21,7 +37,6 @@ export default function CriteriaNote({ funder }) {
     };
   }, []);
 
-  const isAny = (state) => status?.sources.some((source) => source.status === state);
   const readOn = funder.sources.map((source) => source.readOn).sort()[0];
 
   return (
@@ -36,11 +51,7 @@ export default function CriteriaNote({ funder }) {
         </span>
       ))}
       .{" "}
-      {isAny("changed")
-        ? "One of these pages has changed since we read it. Scores still use the earlier version until we have checked the new one, so read the page yourself too."
-        : status && !isAny("unreachable")
-          ? `Last checked on ${showDate(status.checkedAt)}: no changes.`
-          : `Last read on ${showDate(readOn)}.`}{" "}
+      {describe(status) || `Last read on ${showDate(readOn)}.`}{" "}
       IdeaCodex is independent and has no link with the funder. This is practice, and it cannot tell you
       whether you will be selected.
     </p>

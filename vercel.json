@@ -1,4 +1,5 @@
 {
   "rewrites": [{ "source": "/((?!api/).*)", "destination": "/index.html" }],
-  "functions": { "api/*.js": { "maxDuration": 300, "supportsCancellation": true } }
+  "functions": { "api/*.js": { "maxDuration": 300, "supportsCancellation": true } },
+  "crons": [{ "path": "/api/notify", "schedule": "0 5 * * 1" }]
 }

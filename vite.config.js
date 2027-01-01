@@ -8,12 +8,12 @@ function localApi() {
     name: 'local-api',
     configureServer(server) {
       const env = loadEnv(server.config.mode, server.config.root, '')
-      for (const name of ['CLOUDFLARE_ACCOUNT_ID', 'CLOUDFLARE_API_TOKEN', 'TESTER_CODES', 'AI_MODEL', 'AI_BASE_URL']) {
+      for (const name of ['CLOUDFLARE_ACCOUNT_ID', 'CLOUDFLARE_API_TOKEN', 'TESTER_CODES', 'AI_MODEL', 'AI_BASE_URL', 'RESEND_API_KEY', 'OWNER_EMAIL']) {
         if (env[name]) process.env[name] = env[name]
       }
 
       server.middlewares.use(async (req, res, next) => {
-        const route = req.url.match(/^\/api\/(check|criteria|think)$/)?.[1]
+        const route = req.url.match(/^\/api\/(check|criteria|notify|think)$/)?.[1]
         if (!route) return next()
 
         const handlers = await server.ssrLoadModule(`/api/${route}.js`)

@@ -1,5 +1,6 @@
 import { assertAccess, errorResponse, readJson, streamText, toUserError, UserError } from "./ai.js";
-import { modePrompt, modeReminder } from "./modes.js";
+import { currentFunder } from "./criteria.js";
+import { isJudge, modePrompt, modeReminder } from "./modes.js";
 
 const MAX_MESSAGES = 20;
 const MAX_CHARS = 40000;
@@ -28,7 +29,7 @@ export async function handleThink(request) {
   try {
     assertAccess(request);
     const body = await readJson(request);
-    const system = modePrompt(body.mode);
+    const system = modePrompt(body.mode, isJudge(body.mode) && (await currentFunder(request)));
     if (!system) throw new UserError(400, "bad_request", "Unknown thinking mode.");
 
     const messages = readMessages(body.messages);

@@ -1,17 +1,31 @@
-import { checkSources } from "../checker/sources.js";
-import tonyElumelu from "../checker/funders/tony-elumelu.js";
+import { checkForUpdate } from "../checker/updates.js";
+import funder from "../checker/funders/tony-elumelu.js";
+import published from "../checker/funders/tony-elumelu.published.js";
 
-const DAY = 24 * 60 * 60;
+const HOUR = 60 * 60;
+const DAY = 24 * HOUR;
+
+// The foundation has changed its criteria about once a year, so a week is often enough
+const KEEP = { same: 7 * DAY, updated: 7 * DAY, offline: HOUR };
 
 /**
- * Says whether the funder's published pages still match our criteria. Vercel
- * keeps the answer for a day, so the funder's site is read about once a day.
+ * What the last check of the funder's pages found. Vercel keeps the answer, so
+ * the funder's website is read about once a week and not for every visitor.
  */
 export async function handleCriteria() {
-  const sources = await checkSources(tonyElumelu);
-  const fresh = sources.every((source) => source.status !== "unreachable");
-  return Response.json(
-    { checkedAt: new Date().toISOString(), sources },
-    { headers: { "Cache-Control": `public, max-age=0, s-maxage=${fresh ? DAY : DAY / 24}` } }
-  );
+  const result = await checkForUpdate(funder, published);
+  const keep = KEEP[result.status] ?? DAY;
+  return Response.json(result, { headers: { "Cache-Control": `public, max-age=0, s-maxage=${keep}` } });
+}
+
+/** The funder with any verified update in place. Falls back to the criteria in the code. */
+export async function currentFunder(request) {
+  try {
+    const response = await fetch(new URL("/api/criteria", request.url), { signal: AbortSignal.timeout(8000) });
+    const { status, criteria } = await response.json();
+    if (status === "updated") return { ...funder, criteria };
+  } catch {
+    // The check itself failed, so nothing is known to have changed
+  }
+  return funder;
 }
