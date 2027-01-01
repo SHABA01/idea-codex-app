@@ -1,0 +1,9 @@
+name: Probe
+on:
+  push:
+    branches: [actions-probe]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: node --version; curl -sS -o /dev/null -w "%{http_code}\n" https://www.tonyelumelufoundation.org/faq-tef-entrepreneurship-programme-selection-process; which pdftotext || true
