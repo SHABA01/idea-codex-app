@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useStudioProjects } from "../hooks/useStudioProjects";
 import { useStudioTool } from "../hooks/useStudioTool";
 
@@ -10,27 +11,38 @@ import FlyoutFooter from "../components/studio/layout/FlyoutFooter";
 import StudioCanvas from "../components/studio/canvas/StudioCanvas";
 import ToolRenderer from "../components/studio/tools/ToolRenderer";
 import AIBar from "../components/studio/assistants/AIBar";
+import ApplicationForm from "../components/check/ApplicationForm";
 import TesterCodeForm from "../components/TesterCodeForm";
+import { useApplicationCheck } from "../hooks/useApplicationCheck";
 import { useThinkingChat } from "../hooks/useThinkingChat";
 import { useTesterCode } from "../utils/api";
-import { modes } from "../modes/modeConfig";
+import { findMode, modes } from "../modes/modeConfig";
 import toolRegistry from "../components/studio/tools/ToolRegistry";
 
 export default function Studio() {
   const { project, isSaved, addBlock, updateBlock, clearChat } = useStudioProjects();
-  const [modeId, setModeId] = useState(modes[0].id);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const mode = findMode(searchParams.get("mode")) || modes[0];
+  const modeId = mode.id;
+  const [isFormOpen, setIsFormOpen] = useState(false);
   const [code, setCode] = useTesterCode();
   const [codeError, setCodeError] = useState("");
+
+  const onBadCode = () => {
+    setCode("");
+    setCodeError("That code didn't work. Check it and try again.");
+    setIsFormOpen(false);
+  };
+
+  const application = useApplicationCheck({ blocks: project.blocks, addBlock, code, onBadCode });
 
   const chat = useThinkingChat({
     blocks: project.blocks,
     addBlock,
     updateBlock,
+    application: mode.funder ? application.draft : "",
     code,
-    onBadCode: () => {
-      setCode("");
-      setCodeError("That code didn't work. Check it and try again.");
-    }
+    onBadCode
   });
 
   // Tool results show in every mode; each mode has its own chat
@@ -43,9 +55,16 @@ export default function Studio() {
     onInsertBlock: addBlock
   });
 
+  const showForm = Boolean(mode.funder && code && isFormOpen);
+
+  const stopAll = () => {
+    chat.stop();
+    application.stop();
+  };
+
   return (
     <StudioLayout
-      flyoutOpen={!!tool.activeTool}
+      flyoutOpen={showForm || !!tool.activeTool}
       topbar={
         <StudioTopbar
           projectName={project.name}
@@ -53,12 +72,13 @@ export default function Studio() {
           lastUpdated={project.lastUpdated}
           modeId={modeId}
           onChangeMode={(next) => {
-            chat.stop();
-            setModeId(next);
+            stopAll();
+            setIsFormOpen(false);
+            setSearchParams({ mode: next }, { replace: true });
           }}
           canClear={project.blocks.some((b) => b.modeId === modeId)}
           onClearChat={() => {
-            chat.stop();
+            stopAll();
             clearChat(modeId);
           }}
           onOpenTools={tool.openLauncher}
@@ -68,12 +88,31 @@ export default function Studio() {
         <StudioToolLauncher
           isOpen={tool.isLauncherOpen}
           onClose={tool.closeLauncher}
-          onSelectTool={tool.openTool}
+          onSelectTool={(id) => {
+            setIsFormOpen(false);
+            tool.openTool(id);
+          }}
         />
       }
-      canvas={<StudioCanvas key={modeId} blocks={visibleBlocks} mode={modes.find((m) => m.id === modeId)} isTyping={chat.isGenerating} />}
+      canvas={<StudioCanvas key={modeId} blocks={visibleBlocks} mode={mode} isTyping={chat.isGenerating || application.isChecking} />}
       flyout={
-        tool.activeTool && (
+        showForm ? (
+          <ToolFlyout
+            tool={{ name: "Your application", icon: "fa-solid fa-clipboard-check" }}
+            onClose={() => setIsFormOpen(false)}
+          >
+            <ApplicationForm
+              value={application.draft}
+              onChange={application.setDraft}
+              onCheck={async () => {
+                if (await application.check(modeId)) setIsFormOpen(false);
+              }}
+              isChecking={application.isChecking}
+              error={application.error}
+              funder={mode.funder}
+            />
+          </ToolFlyout>
+        ) : tool.activeTool && (
           <ToolFlyout
             tool={tool.activeTool}
             onClose={tool.closeTool}
@@ -100,6 +139,21 @@ export default function Studio() {
         code ? (
           <AIBar
             isGenerating={chat.isGenerating}
+            placeholder={mode.funder && "Answer a question, or ask about your report…"}
+            action={
+              mode.funder && !showForm && (
+                <button
+                  type="button"
+                  className="judge-action"
+                  onClick={() => {
+                    tool.closeTool();
+                    setIsFormOpen(true);
+                  }}
+                >
+                  {visibleBlocks.some((b) => b.role === "report") ? "Edit and check again" : "Check my application"}
+                </button>
+              )
+            }
             onSend={(text) => chat.send(modeId, text)}
             onStop={chat.stop}
           />

@@ -147,7 +147,7 @@ const ChoiceModal = () => {
 
               <button
                 className="btn-community-choice wide"
-                onClick={() => navigate("/check")}
+                onClick={() => navigate("/studio?mode=grant-reviewer")}
               >
                 Check an Application
                 <small className="muted">Find the weak points before the judges</small>

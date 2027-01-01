@@ -1,3 +1,5 @@
+import tonyElumelu from "../../checker/funders/tony-elumelu.js";
+
 // The thinking modes from IdeaCodex Studio. What each one tells the AI is in
 // server/modes.js, under the same ids.
 export const modes = [
@@ -15,3 +17,15 @@ export const modes = [
   { id: "signal-extractor", label: "Signal Extractor", hint: "Pulls out what matters" },
   { id: "decision-matrix", label: "Decision Matrix", hint: "Weighs up a choice" }
 ];
+
+// Judges score a whole application against what one funder has published
+export const judges = [
+  {
+    id: "grant-reviewer",
+    label: "Grant Reviewer",
+    hint: "Scores your application and asks the hard questions",
+    funder: tonyElumelu
+  }
+];
+
+export const findMode = (id) => [...modes, ...judges].find((mode) => mode.id === id);

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { postToAI } from "../utils/api";
 
 /** Sends a message in one thinking mode and writes the answer as it arrives. */
-export function useThinkingChat({ blocks, addBlock, updateBlock, code, onBadCode }) {
+export function useThinkingChat({ blocks, addBlock, updateBlock, application, code, onBadCode }) {
   const [isGenerating, setIsGenerating] = useState(false);
   const abortRef = useRef(null);
 
@@ -39,7 +39,7 @@ export function useThinkingChat({ blocks, addBlock, updateBlock, code, onBadCode
     try {
       const response = await postToAI(
         "think",
-        { mode: modeId, notes, messages: [...history, { role: "user", content: text }] },
+        { mode: modeId, notes, application, messages: [...history, { role: "user", content: text }] },
         { code, signal: controller.signal }
       );
       const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();

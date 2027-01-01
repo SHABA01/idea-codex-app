@@ -1,0 +1,73 @@
+.application-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 100%;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.application-form p {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.application-label,
+.application-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.application-label label {
+  font-weight: 700;
+}
+
+.application-form textarea {
+  flex: 1;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 220px;
+  max-height: none;
+  resize: vertical;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.application-actions button,
+.judge-action {
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: var(--accent-gold);
+  border: 1px solid var(--accent-gold);
+  color: #000;
+  font-weight: 700;
+}
+
+.application-actions button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.application-form button:focus-visible,
+.judge-action:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 2px;
+}
+
+.application-form .application-error {
+  padding: 10px 12px;
+  border: 1px solid #ff9d8a;
+  border-radius: 8px;
+  color: var(--text-primary);
+}
+
+.judge-action {
+  align-self: center;
+}
+
+.criteria-note a {
+  color: var(--text-primary);
+  text-decoration: underline;
+}

@@ -13,7 +13,7 @@ function localApi() {
       }
 
       server.middlewares.use(async (req, res, next) => {
-        const route = req.url.match(/^\/api\/(check|think)$/)?.[1]
+        const route = req.url.match(/^\/api\/(check|criteria|think)$/)?.[1]
         if (!route) return next()
 
         const handlers = await server.ssrLoadModule(`/api/${route}.js`)
@@ -26,7 +26,7 @@ function localApi() {
           new Request(`http://localhost${req.url}`, {
             method: req.method,
             headers: req.headers,
-            body: Readable.toWeb(req),
+            body: req.method === 'GET' ? undefined : Readable.toWeb(req),
             duplex: 'half',
             signal: stop.signal,
           })

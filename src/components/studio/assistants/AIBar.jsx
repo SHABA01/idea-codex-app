@@ -3,7 +3,7 @@ import VoiceButton from "../../VoiceButton";
 import { voiceSupported } from "../../../hooks/useVoiceTyping";
 import "../../../styles/AIBar.css";
 
-export default function AIBar({ onSend, onStop, isGenerating }) {
+export default function AIBar({ onSend, onStop, isGenerating, placeholder, action }) {
   const [value, setValue] = useState("");
   const [isMultiline, setIsMultiline] = useState(false);
 
@@ -78,6 +78,7 @@ export default function AIBar({ onSend, onStop, isGenerating }) {
 
   return (
     <div ref={barRef} className="ai-bar">
+      {action}
       <div
         ref={composerRef}
         className={`ai-composer ${isMultiline ? "multiline" : ""}`}
@@ -87,7 +88,7 @@ export default function AIBar({ onSend, onStop, isGenerating }) {
           value={value}
           onChange={(e) => setValue(e.target.value)}
           onKeyDown={onKeyDown}
-          placeholder="Describe your idea or situation…"
+          placeholder={placeholder || "Describe your idea or situation…"}
           aria-label="Message"
           rows={1}
         />

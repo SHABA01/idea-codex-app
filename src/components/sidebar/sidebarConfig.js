@@ -22,15 +22,6 @@ const sidebarConfig = [
   },
 
   {
-    id: "check",
-    label: "Application Checker",
-    icon: "fa-solid fa-clipboard-check",
-    path: "/check",
-    feature: "check",
-    visibleFor: ["demo", "live", "pro", "enterprise"]
-  },
-
-  {
     id: "workspace",
     comingSoon: true,
     label: "Workspace",

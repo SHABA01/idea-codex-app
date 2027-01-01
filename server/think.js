@@ -2,7 +2,7 @@ import { assertAccess, errorResponse, readJson, streamText, toUserError, UserErr
 import { modePrompt } from "./modes.js";
 
 const MAX_MESSAGES = 20;
-const MAX_CHARS = 30000;
+const MAX_CHARS = 40000;
 
 function readMessages(value) {
   const messages = (Array.isArray(value) ? value : [])
@@ -32,17 +32,15 @@ export async function handleThink(request) {
     if (!system) throw new UserError(400, "bad_request", "Unknown thinking mode.");
 
     const messages = readMessages(body.messages);
-    const notes = typeof body.notes === "string" ? body.notes.trim() : "";
-    const size = notes.length + messages.reduce((n, m) => n + m.content.length, 0);
+    const background = ["notes", "application"]
+      .filter((name) => typeof body[name] === "string" && body[name].trim())
+      .map((name) => `<${name}>\n${body[name].trim()}\n</${name}>\n\n`)
+      .join("");
+    const size = background.length + messages.reduce((n, m) => n + m.content.length, 0);
     if (size > MAX_CHARS) {
       throw new UserError(400, "too_long", "This conversation is too long. Clear this mode's chat and start again.");
     }
-    if (notes) {
-      messages[0] = {
-        role: "user",
-        content: `<notes>\n${notes}\n</notes>\n\n${messages[0].content}`
-      };
-    }
+    messages[0] = { role: "user", content: background + messages[0].content };
 
     // Stops the AI, and its cost, when the reader presses stop or leaves
     const stop = new AbortController();

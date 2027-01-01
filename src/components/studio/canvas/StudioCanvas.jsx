@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import ChatBubble from "./ChatBubble";
+import CheckReport from "../../check/CheckReport";
+import { findMode } from "../../../modes/modeConfig";
 import "../../../styles/StudioCanvas.css";
 
 const NEAR_BOTTOM_PX = 80;
@@ -9,6 +11,7 @@ export default function StudioCanvas({ blocks = [], isTyping = false, mode }) {
 
   const timelineRef = useRef(null);
   const bottomRef = useRef(null);
+  const reportRef = useRef(null); // the newest report
 
   const [isAtBottom, setIsAtBottom] = useState(true);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -71,7 +74,7 @@ export default function StudioCanvas({ blocks = [], isTyping = false, mode }) {
   useEffect(() => {
     // Always show what the user just sent or inserted themselves
     const lastRole = blocks[blocks.length - 1]?.role;
-    if (lastRole === "user" || lastRole === "tool") {
+    if (lastRole === "user" || lastRole === "tool" || lastRole === "report") {
       allowAutoScrollRef.current = true;
     }
 
@@ -81,7 +84,9 @@ export default function StudioCanvas({ blocks = [], isTyping = false, mode }) {
     }
 
     requestAnimationFrame(() => {
-      bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+      // A report is long, so show where it starts
+      if (lastRole === "report") reportRef.current?.scrollIntoView();
+      else bottomRef.current?.scrollIntoView({ behavior: "smooth" });
       forceRecomputeScrollState(); // 🔑
     });
   }, [blocks.length, isTyping]);
@@ -107,7 +112,10 @@ export default function StudioCanvas({ blocks = [], isTyping = false, mode }) {
           <div className="canvas-empty-inner">
             <p className="primary">{mode.label}</p>
             <p className="secondary">
-              {mode.hint}. Describe your idea below, or open Tools to work out the details first.
+              {mode.hint}.{" "}
+              {mode.funder
+                ? "Press Check my application to start."
+                : "Describe your idea below, or open Tools to work out the details first."}
             </p>
           </div>
         </div>
@@ -122,6 +130,18 @@ export default function StudioCanvas({ blocks = [], isTyping = false, mode }) {
     <div className="studio-canvas">
       <div className="chat-timeline" ref={timelineRef}>
         {blocks.map((block, index) => {
+          if (block.role === "report") {
+            return (
+              <div key={block.id} ref={reportRef}>
+                <CheckReport
+                  report={block.report}
+                  previousScore={block.previousScore}
+                  funder={findMode(block.modeId).funder}
+                />
+              </div>
+            );
+          }
+
           const prev = blocks[index - 1];
           const isGrouped =
             prev &&

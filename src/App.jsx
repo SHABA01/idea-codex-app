@@ -1,6 +1,6 @@
 // src/App.jsx
 import React, { lazy, Suspense } from "react";
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import { BrowserRouter as Router, Navigate, Routes, Route, useLocation } from "react-router-dom";
 
 import LandingPage from "./pages/LandingPage";
 
@@ -25,9 +25,13 @@ const Community = lazy(() => import("./pages/Community"));
 const Collab = lazy(() => import("./pages/Collaborations"));
 const Profile = lazy(() => import("./pages/Profile"));
 const Settings = lazy(() => import("./pages/Settings"));
-const CheckPage = lazy(() => import("./pages/Check"));
 const PageNotFound = lazy(() => import("./pages/PageNotFound"));
 const AppLayout = lazy(() => import("./layouts/AppLayout"));
+
+// The checker used to be its own page. Testers still have links to it, with their code after the #
+const OldCheckPage = () => (
+  <Navigate replace to={{ pathname: "/studio", search: "?mode=grant-reviewer", hash: useLocation().hash }} />
+);
 
 const App = () => {
   return (
@@ -42,7 +46,7 @@ const App = () => {
             <Route path="/auth/:mode" element={<AuthPage />} />
             <Route path="/choice" element={<ChoiceModal />} />
 
-            <Route path="/check" element={<CheckPage />} />
+            <Route path="/check" element={<OldCheckPage />} />
 
             {/* Internal app pages */}
             <Route element={<AppLayout />}>

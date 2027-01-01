@@ -1,5 +1,5 @@
 import React from "react";
-import { modes } from "../../../modes/modeConfig";
+import { judges, modes } from "../../../modes/modeConfig";
 import "../../../styles/StudioTopbar.css";
 
 /**
@@ -38,12 +38,16 @@ export default function StudioTopbar({
 
       <div className="meta-right">
         <label className="mode-picker">
-          <span>Thinking mode</span>
+          <span>Mode</span>
           <select value={modeId} onChange={(e) => onChangeMode(e.target.value)}>
-            {modes.map((mode) => (
-              <option key={mode.id} value={mode.id}>
-                {mode.label}
-              </option>
+            {[["Think", modes], ["Get judged", judges]].map(([group, choices]) => (
+              <optgroup key={group} label={group}>
+                {choices.map((mode) => (
+                  <option key={mode.id} value={mode.id}>
+                    {mode.label}
+                  </option>
+                ))}
+              </optgroup>
             ))}
           </select>
         </label>

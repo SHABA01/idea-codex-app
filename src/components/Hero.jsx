@@ -32,7 +32,7 @@ const Hero = () => {
             Think it through
           </button>
 
-          <button className="btn-explore-market" onClick={() => navigate("/check")}>
+          <button className="btn-explore-market" onClick={() => navigate("/studio?mode=grant-reviewer")}>
             Check a funding application
           </button>
         </div>
