@@ -13,7 +13,7 @@
   padding-right: 2px;
   padding-left: 12px;
   background: var(--bg-primary);
-  border: 1px solid rgba(255, 215, 0, 0.3);
+  border: 1px solid rgb(var(--glow) / 0.3);
   border-radius: 14px;
   padding-bottom: var(--ai-bar-height, 100px); /* single-line default */
 }
@@ -38,7 +38,7 @@
   background: linear-gradient(
     180deg,
     var(--card-bg),
-    rgba(255, 255, 255, 0.015)
+    rgb(var(--tint) / 0.015)
   );
 }
 
@@ -145,22 +145,22 @@
 
 /* User */
 .msg.user {
-  background: rgba(250, 204, 21, 0.08);
+  background: rgb(var(--glow) / 0.08);
   border-color: var(--accent-gold);
 }
 
 /* AI */
 .msg.ai {
-  background: rgba(255, 255, 255, 0.03);
+  background: rgb(var(--tint) / 0.03);
 }
 
 .msg.ai.error {
-  border-color: #ff9d8a;
+  border-color: var(--danger);
 }
 
 /* Tool */
 .msg.tool {
-  background: rgba(255, 255, 255, 0.02);
+  background: rgb(var(--tint) / 0.02);
   border-left: 3px solid var(--accent-gold);
 }
 
@@ -303,7 +303,7 @@
 
 .msg-action-btn {
   font-size: 0.7rem;
-  background: rgba(255,255,255,0.05);
+  background: rgb(var(--tint) / 0.05);
   border: 1px solid var(--card-border);
   border-radius: 8px;
   padding: 2px 8px;
@@ -312,7 +312,7 @@
 
 .msg-action-primary {
   font-size: 0.7rem;
-  background: var(--accent-gold);
+  background: var(--brand);
   color: black;
   border-radius: 8px;
   padding: 2px 10px;
@@ -350,13 +350,13 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.25);
+  box-shadow: 0 0 0 2px rgb(var(--glow) / 0.25);
   z-index: 5;
   transition: background 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
 }
 
 .scroll-to-bottom:hover {
-  background: var(--accent-gold);
+  background: var(--brand);
   color: #000;
 }
 
@@ -373,7 +373,7 @@
   height: 18px;
   padding: 0;
   border-radius: 999px;
-  background: var(--accent-gold);
+  background: var(--brand);
   color: #000;
   border: 1px solid var(--accent-gold);
   font-weight: 600;

@@ -21,7 +21,7 @@
 .auth-left {
   background: radial-gradient(
     circle at center,
-    rgba(255, 215, 0, 0.08),
+    rgb(var(--glow) / 0.08),
     transparent 70%
   );
   overflow: hidden;
@@ -46,7 +46,7 @@
   height: 140%;
   background: radial-gradient(
     circle at center,
-    rgba(255, 215, 0, 0.15),
+    rgb(var(--glow) / 0.15),
     transparent 70%
   );
   z-index: 0;

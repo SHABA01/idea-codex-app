@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { deviceId } from "./usage";
 
 const CODE_KEY = "ideacodex-tester-code";
 
@@ -15,7 +16,7 @@ export async function postToAI(route, body, { code, signal } = {}) {
   try {
     response = await fetch(`/api/${route}`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", "x-tester-code": encodeURIComponent(code || "") },
+      headers: { "Content-Type": "application/json", "x-tester-code": encodeURIComponent(code || ""), "x-device-id": deviceId() },
       body: JSON.stringify(body),
       signal
     });
@@ -34,7 +35,7 @@ export async function postToAI(route, body, { code, signal } = {}) {
   return response;
 }
 
-function readCode() {
+export function readCode() {
   // Testers get a link that ends in #code=...; the part after # is never sent
   // to the server by the browser
   const fromLink = new URLSearchParams(window.location.hash.slice(1)).get("code");

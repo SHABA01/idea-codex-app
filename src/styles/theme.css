@@ -1,27 +1,77 @@
+/*
+  Colours for each theme. Light is the base.
+  --brand is the IdeaCodex yellow, the same in every theme: use it to fill things.
+  --accent-gold is for words, icons and lines, so it is deeper on light pages.
+*/
 :root {
-  /* 🌞 Light Mode (default) */
-  --bg-primary: #1F1C0D;
-  --bg-gradient-start: #1D1A0B;
-  --bg-gradient-end: #201D0D;
-  --text-primary: #FFFFFF;
-  --text-secondary: #BDB9A5;
+  color-scheme: light;
+  --brand: #FFD52D;
+  --bg-primary: #FFFDF6;
+  --bg-gradient-start: #FFFDF6;
+  --bg-gradient-end: #FFF6D6;
+  --text-primary: #1F1C0D;
+  --text-secondary: #665F45;
+  --accent-gold: #7A5B00;
+  --accent-hover: #5E4600;
+  --border-gold: #C59E00;
+  --card-bg: #FFFFFF;
+  --card-border: #E9DFB8;
+  --popup-bg: #FFFFFF;
+  --panel-bg: #FFFFFF; /* sign-in and profile cards */
+  --chart: #B89100;
+  --danger: #B3261E;
+  --success: #1E7A34;
+  --tint: 31 28 13; /* for see-through layers over the page */
+  --glow: 176 134 0;
+  --dots: rgb(176 134 0 / 0.45);
+  --dot-lines: rgb(176 134 0 / 0.3);
+  --logo-bg: #1F1C0D; /* the yellow logo needs a dark ground on light pages */
+}
+
+[data-theme="dark"],
+[data-theme="lamplight"] {
+  color-scheme: dark;
+  --panel-bg: rgba(0, 0, 0, 0.3);
   --accent-gold: #FFD52D;
   --accent-hover: #E6B800;
   --border-gold: #C59E00;
-  --card-bg: rgba(255, 255, 255, 0.02);
-  --card-border: rgba(255, 213, 45, 0.1);
+  --chart: #FFD52D;
+  --danger: #ff9d8a;
+  --success: #7af27a;
+  --tint: 255 255 255;
+  --glow: 255 215 0;
+  --dots: rgb(255 215 0 / 0.4);
+  --dot-lines: rgb(255 215 0 / 0.3);
+  --logo-bg: transparent;
 }
 
-/* 🌚 Dark Mode */
 [data-theme="dark"] {
   --bg-primary: #0e0e0f;
   --bg-gradient-start: #111112;
   --bg-gradient-end: #181818;
   --text-primary: #f0f0f0;
   --text-secondary: #aaa;
-  --accent-gold: #FFD52D;
-  --accent-hover: #E6B800;
-  --border-gold: #C59E00;
   --card-bg: rgba(255, 255, 255, 0.05);
   --card-border: rgba(255, 255, 255, 0.1);
+  --popup-bg: #1d1d1f;
+}
+
+/* The first "light" theme: dark olive and yellow, like working under a lamp */
+[data-theme="lamplight"] {
+  --bg-primary: #1F1C0D;
+  --bg-gradient-start: #1D1A0B;
+  --bg-gradient-end: #201D0D;
+  --text-primary: #FFFFFF;
+  --text-secondary: #BDB9A5;
+  --card-bg: rgba(255, 255, 255, 0.02);
+  --card-border: rgba(255, 213, 45, 0.1);
+  --popup-bg: #2B2711;
+}
+
+/* The yellow logo keeps a dark ground, so it can be read on light pages */
+.brand-logo,
+.logo-icon,
+.auth-logo img {
+  background: var(--logo-bg);
+  border-radius: 50%;
 }

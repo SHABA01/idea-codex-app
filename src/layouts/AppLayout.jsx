@@ -4,6 +4,7 @@ import { Outlet, useLocation } from "react-router-dom";
 import Sidebar from "../components/sidebar/Sidebar";
 import HeaderLayout from "../components/HeaderLayout";
 import NeuralNetworkBackground from "../components/NeuralNetworkBackground";
+import { countUse } from "../utils/usage";
 import "../styles/AppLayout.css";
 
 const AppLayout = () => {
@@ -17,6 +18,8 @@ const AppLayout = () => {
 
   // ⭐ NEW: shared collapse state
   const [collapsed, setCollapsed] = useState(false);
+
+  useEffect(() => countUse("visit"), []);
 
   useEffect(() => {
     const handler = () => {

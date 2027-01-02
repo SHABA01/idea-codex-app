@@ -1,6 +1,6 @@
 .footer {
   background-color: var(--bg-primary);
-  color: white;
+  color: var(--text-primary);
   text-align: center;
   padding: 1.5rem 0;
   width: 100%;
@@ -13,7 +13,7 @@
 
 .footer .social-icons a {
   display: inline-block;
-  color: white;
+  color: var(--text-primary);
   margin: 0 10px;
   font-size: 1.4rem;
   text-decoration: none;
@@ -24,7 +24,7 @@
   /*transform: translateY(-4px);*/
   transform: scale(1.1);
   color: var(--accent-gold);
-  text-shadow: 0 0 8px rgba(245, 183, 0, 0.5);
+  text-shadow: 0 0 8px rgb(var(--glow) / 0.5);
 }
 
 /* TABLET 

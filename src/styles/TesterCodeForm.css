@@ -27,7 +27,7 @@
 }
 
 .tester-code-row button {
-  background: var(--accent-gold);
+  background: var(--brand);
   color: #000;
   font-weight: 700;
   padding: 8px 14px;
@@ -37,7 +37,7 @@
 .tester-code p {
   margin: 0;
   font-size: 0.85rem;
-  color: #ff9d8a;
+  color: var(--danger);
 }
 
 .tester-code button:focus-visible {

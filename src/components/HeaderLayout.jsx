@@ -2,6 +2,7 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import Breadcrumbs from "./Breadcrumbs";
+import ThemeMenu from "./ThemeMenu";
 import AvatarDisplay from "./AvatarDisplay";
 import "../styles/HeaderLayout.css";
 import { getSavedUser } from "../utils/storage";
@@ -32,6 +33,8 @@ const HeaderLayout = ({ onOpenMobile = () => {}, mobileOpen = false }) => {
       </div>
 
       <div className="app-header-right">
+        <ThemeMenu />
+
         {/* Avatar (UNIVERSAL) */}
         <AvatarDisplay
           avatar={user?.avatar || ""}

@@ -5,7 +5,7 @@
 */
 
 .avatar-display-initials {
-  background: linear-gradient(90deg, rgba(255,213,45,0.08), transparent);
+  background: linear-gradient(90deg, rgb(var(--glow) / 0.08), transparent);
   color: var(--text-primary);
   font-weight: 700;
   font-size: 1.05rem;
@@ -24,7 +24,7 @@
   width: 60px; /* matches your ProfileSetupModal.css default */
   height: 60px;
   border-radius: 50%;
-  background: rgba(255,255,255,0.05);
+  background: rgb(var(--tint) / 0.05);
   color: var(--text-secondary);
   font-size: 0.8rem;
   box-sizing: border-box;

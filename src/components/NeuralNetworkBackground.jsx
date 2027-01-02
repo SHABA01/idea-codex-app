@@ -1,21 +1,24 @@
 // src/components/NeuralNetworkBackground.jsx
 import React, { useEffect, useRef } from "react";
+import { useTheme } from "../utils/theme";
 import "../styles/NeuralNetworkBackground.css";
 
 const LINK_DISTANCE = 120;
 
 const NeuralNetworkBackground = ({
-  nodeColor = "rgba(255, 215, 0, 0.4)",
-  linkColor = "rgba(255, 215, 0, 0.3)",
   nodeCount = 40,
   withSpiral = true,
   className = "",
 }) => {
   const canvasRef = useRef(null);
+  const { shown: theme } = useTheme();
 
   useEffect(() => {
     const canvas = canvasRef.current;
     const ctx = canvas.getContext("2d");
+    const colours = getComputedStyle(canvas);
+    const nodeColor = colours.getPropertyValue("--dots");
+    const linkColor = colours.getPropertyValue("--dot-lines");
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
     let width = 0;
     let height = 0;
@@ -104,7 +107,7 @@ const NeuralNetworkBackground = ({
       resize.disconnect();
       calm.removeEventListener("change", start);
     };
-  }, [linkColor, nodeColor, nodeCount]);
+  }, [theme, nodeCount]);
 
   return (
     <div className={`neural-wrapper ${className}`} aria-hidden="true">

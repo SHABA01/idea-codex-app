@@ -8,12 +8,12 @@ function localApi() {
     name: 'local-api',
     configureServer(server) {
       const env = loadEnv(server.config.mode, server.config.root, '')
-      for (const name of ['CLOUDFLARE_ACCOUNT_ID', 'CLOUDFLARE_API_TOKEN', 'TESTER_CODES', 'AI_MODEL', 'AI_BASE_URL']) {
+      for (const name of ['CLOUDFLARE_ACCOUNT_ID', 'CLOUDFLARE_API_TOKEN', 'TESTER_CODES', 'AI_MODEL', 'AI_BASE_URL', 'DATABASE_URL', 'OWNER_CODE']) {
         if (env[name]) process.env[name] = env[name]
       }
 
       server.middlewares.use(async (req, res, next) => {
-        const route = req.url.match(/^\/api\/(check|criteria|think)$/)?.[1]
+        const route = req.url.match(/^\/api\/(check|criteria|think|usage)(?:\?|$)/)?.[1]
         if (!route) return next()
 
         const handlers = await server.ssrLoadModule(`/api/${route}.js`)
@@ -26,7 +26,7 @@ function localApi() {
           new Request(`http://localhost${req.url}`, {
             method: req.method,
             headers: req.headers,
-            body: req.method === 'GET' ? undefined : Readable.toWeb(req),
+            body: ['GET', 'DELETE'].includes(req.method) ? undefined : Readable.toWeb(req),
             duplex: 'half',
             signal: stop.signal,
           })

@@ -1,7 +1,6 @@
 // src/components/sidebar/Sidebar.jsx
 import React, { useState, useEffect } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
-import ThemeToggle from "../../components/ThemeToggle";
 import "../../styles/Sidebar.css";
 import logo from "../../assets/IdeaCodex_icon_yellow.png";
 import sidebarConfig from "./sidebarConfig";
@@ -147,10 +146,6 @@ const Sidebar = ({
         </nav>
 
         <div className="sidebar-footer">
-          <div className="nav-item sidebar-theme-toggle">
-            <ThemeToggle sidebarMode collapsed={collapsed} />
-          </div>
-
           <NavLink to="/auth/logout" className="nav-item logout">
             <i className="fa-solid fa-right-from-bracket" />
             {!collapsed && <span>Log Out</span>}
@@ -241,10 +236,6 @@ const Sidebar = ({
             </nav>
 
             <div className="mobile-footer">
-              <div className="nav-item sidebar-theme-toggle">
-                <ThemeToggle sidebarMode />
-              </div>
-
               <NavLink
                 to="/auth/logout"
                 className="nav-item logout"

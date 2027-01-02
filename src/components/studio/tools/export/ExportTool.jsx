@@ -1,9 +1,15 @@
+import { countUse } from "../../../../utils/usage";
 import ToolStepShell from "../common/ToolStepShell";
 import { exportToMarkdown } from "./exporters/exportMarkdown";
 import { exportToPDF } from "./exporters/exportPDF";
 import { exportToPitch } from "./exporters/exportPitch";
 
 export default function ExportTool({ project }) {
+  const exportAs = (format, run) => {
+    run(project);
+    countUse("export", format);
+  };
+
   if (!project?.blocks?.length) {
     return (
       <ToolStepShell title="Export">
@@ -19,15 +25,15 @@ export default function ExportTool({ project }) {
           Export your project into shareable formats.
         </p>
 
-        <button onClick={() => exportToMarkdown(project)}>
+        <button onClick={() => exportAs("markdown", exportToMarkdown)}>
           Export as Markdown
         </button>
 
-        <button onClick={() => exportToPDF(project)}>
+        <button onClick={() => exportAs("pdf", exportToPDF)}>
           Export as PDF
         </button>
 
-        <button onClick={() => exportToPitch(project)}>
+        <button onClick={() => exportAs("pitch", exportToPitch)}>
           Export Pitch Deck
         </button>
       </div>

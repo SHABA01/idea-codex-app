@@ -15,6 +15,6 @@
 }
 
 .studio-tool-content button:hover {
-  background: var(--accent-gold);
+  background: var(--brand);
   color: #000;
 }

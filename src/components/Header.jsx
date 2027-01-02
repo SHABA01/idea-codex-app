@@ -3,7 +3,7 @@ import { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import logo from "../assets/IdeaCodex_icon_yellow.png";
 import "../styles/Header.css";
-import ThemeToggle from "./ThemeToggle";
+import ThemeMenu from "./ThemeMenu";
 
 const Header = () => {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -46,8 +46,9 @@ const Header = () => {
       <div className="nav-buttons">
         <button className="btn-signin" onClick={handleSignIn}>Sign In</button>
         <button className="btn-signup" onClick={handleSignUp}>Sign Up</button>
-        <ThemeToggle />
       </div>
+
+      <div className="header-theme"><ThemeMenu /></div>
 
       {/* --- Hamburger Icon (Mobile) --- */}
       <button
@@ -104,8 +105,6 @@ const Header = () => {
         >
           Sign Up
         </button>
-
-        <ThemeToggle />
       </nav>
     </header>
   );

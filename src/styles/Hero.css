@@ -48,7 +48,7 @@
   background: transparent;
   border: 1px solid var(--border-gold);
   color: var(--accent-gold);
-  box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.25);
+  box-shadow: 0 0 0 2px rgb(var(--glow) / 0.25);
   padding: 8px 18px;
   border-radius: 6px;
   transition: all 0.3s ease;
@@ -56,12 +56,12 @@
 
 .btn-explore-market:hover {
   transform: scale(1.1);
-  background: var(--accent-gold);
+  background: var(--brand);
   color: #000;
 }
 
 .btn-explore-studio {
-  background: var(--accent-gold);
+  background: var(--brand);
   color: #000;
   border: none;
   padding: 8px 18px;
@@ -75,7 +75,7 @@
   background: transparent;
   border: 1px solid var(--border-gold);
   color: var(--accent-gold);
-  box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.25);
+  box-shadow: 0 0 0 2px rgb(var(--glow) / 0.25);
 }
 
 /* 🌙 Dark Mode Overrides */
