@@ -129,7 +129,7 @@ const ANY_MODE =
   "(Rule for your reply: every price, amount, percentage and quantity must come from what the person wrote, or be a sum of those with the working shown. Do not estimate or give example figures. Say which number they need to find out instead.)";
 
 const FINDINGS =
-  "(Another mode left the finding between the <findings> tags. If it bears on this message, include one sentence starting with the name of that mode, such as \"Idea Funeral found that...\", and say whether you agree. Do not repeat its numbers.)";
+  "(Your reply must also have one extra part, just before your last question: a bold heading \"**What another mode found:**\", then one or two sentences about the finding that matters most to this message. Name its mode, which is the name before the first colon in its line, say what it found without its numbers, and say whether you agree and why. Leave this part out only if no finding is about this message.)";
 
 export const modeReminder = (id, hasFindings) =>
   `\n\n${Object.hasOwn(REMINDERS, id) ? REMINDERS[id] : ANY_MODE}${hasFindings ? `\n${FINDINGS}` : ""}`;

@@ -23,6 +23,19 @@ function under(heading, content) {
   return short(rest.split(/\n\s*(?:[#>-]+\s*)?\*\*[^*\n]+\*\*|\n\s*\n/)[0]);
 }
 
+const NUMBER = /\d[\d,]*(?:\.\d+)?/g;
+const numbersIn = (text) => (text.match(NUMBER) ?? []).map((n) => Number(n.replace(/,/g, "")));
+
+/** Takes out figures the person never wrote, so that one mode's guess can't become another mode's fact. */
+function withoutGuesses(text, blocks) {
+  const written = new Set(
+    blocks.filter((b) => b.role === "user" || b.role === "tool").flatMap((b) => numbersIn(b.content ?? ""))
+  );
+  return text.replace(new RegExp(`[₦$]?(?:${NUMBER.source})\\s?%?`, "g"), (figure) =>
+    numbersIn(figure).every((n) => written.has(n)) ? figure : `(unchecked figure)${/\s$/.test(figure) ? " " : ""}`
+  );
+}
+
 function findingOf(modeId, blocks) {
   for (const block of blocks.toReversed()) {
     if (block.modeId !== modeId || block.isError) continue;
@@ -34,7 +47,9 @@ function findingOf(modeId, blocks) {
     const parts = (HEADINGS[modeId] ?? [])
       .map((heading) => [heading, under(heading, block.content)])
       .filter(([, text]) => text);
-    if (parts.length) return parts.map(([heading, text]) => `${heading}: ${text}`).join(" ");
+    if (parts.length) {
+      return withoutGuesses(parts.map(([heading, text]) => `${heading}: ${text}`).join(" "), blocks);
+    }
   }
   return "";
 }
