@@ -43,8 +43,9 @@ export async function handleThink(request) {
     if (size > MAX_CHARS) {
       throw new UserError(400, "too_long", "This conversation is too long. Clear this mode's chat and start again.");
     }
+    const newest = messages.at(-1).content;
     messages[0] = { role: "user", content: background + messages[0].content };
-    messages.at(-1).content += modeReminder(body.mode, background.includes("<findings>"));
+    messages.at(-1).content += modeReminder(body.mode, newest, background.includes("<findings>"));
 
     // Stops the AI, and its cost, when the reader presses stop or leaves
     const stop = new AbortController();

@@ -131,11 +131,22 @@ const ANY_MODE =
 const FINDINGS =
   "(Your reply must also have one extra part, just before your last question: a bold heading \"**What another mode found:**\", then one or two sentences about the finding that matters most to this message. Name its mode, which is the name before the first colon in its line, say what it found without its numbers, and say whether you agree and why. Leave this part out only if no finding is about this message.)";
 
-const UNREADABLE =
-  "(First read what the person wrote in the form or message you are about to work on. If all of it is only random letters or symbols that mean nothing in any language, do not use your layout and do not give advice. Reply in two sentences: say which answers you could not read, and ask them to write those again. If only some answers are like that, name them in one sentence and work with the rest. Short answers, spelling mistakes, Pidgin and other languages are readable.)";
+const unreadable = (what) =>
+  `(First read ${what}. If all of it is only random letters or symbols that mean nothing in any language, do not use your layout and do not give advice. Reply in two sentences: say what you could not read, and ask them to write it again. If only part of it is like that, name that part in one sentence and work with the rest. Short answers, spelling mistakes, Pidgin and other languages are readable.)`;
 
-export const modeReminder = (id, hasFindings) =>
-  `\n\n${UNREADABLE}\n${Object.hasOwn(REMINDERS, id) ? REMINDERS[id] : ANY_MODE}${hasFindings ? `\n${FINDINGS}` : ""}`;
+// The "Challenge this" button under a form sends these words
+const CHALLENGE = /^Challenge what I wrote in my (.{1,40}) form\.$/;
+
+// A form that can't be read must not stop the answer to a question about something else
+const readingRule = (message) => {
+  const form = message.trim().match(CHALLENGE)?.[1];
+  return form
+    ? unreadable(`their ${form} form`)
+    : `${unreadable("their newest message, the one just above")}\n(If a saved form can't be read, leave it out and answer the message anyway.)`;
+};
+
+export const modeReminder = (id, message, hasFindings) =>
+  `\n\n${readingRule(message)}\n${Object.hasOwn(REMINDERS, id) ? REMINDERS[id] : ANY_MODE}${hasFindings ? `\n${FINDINGS}` : ""}`;
 
 export const modeIds = Object.keys(MODES);
 
