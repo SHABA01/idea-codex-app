@@ -35,6 +35,14 @@ export async function postToAI(route, body, { code, signal } = {}) {
   return response;
 }
 
+const isStored = (code) => {
+  try {
+    return localStorage.getItem(CODE_KEY) === code;
+  } catch {
+    return false;
+  }
+};
+
 export function readCode() {
   // Testers get a link that ends in #code=...; the part after # is never sent
   // to the server by the browser
@@ -45,6 +53,14 @@ export function readCode() {
   } catch {
     return fromLink || "";
   }
+}
+
+/** Saves the code from a tester's link, then takes it out of the address bar, where others could see it. */
+export function hideCodeInAddress() {
+  const fromLink = new URLSearchParams(window.location.hash.slice(1)).get("code");
+  // Without storage the address is the only place that keeps the code through a reload
+  if (!fromLink || readCode() !== fromLink || !isStored(fromLink)) return;
+  window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
 }
 
 export function useTesterCode() {
