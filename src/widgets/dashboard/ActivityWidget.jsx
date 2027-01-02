@@ -1,11 +1,7 @@
 import BaseChart from "../../components/charts/BaseChart";
 import { activityTimeline } from "../../utils/dashboardChartData";
 
-const ActivityWidget = ({ mode }) => {
-  if (mode === "limited") {
-    return <p>Upgrade for activity history.</p>;
-  }
-
+const ActivityWidget = () => {
   return (
     <BaseChart
       type="line"

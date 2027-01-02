@@ -25,14 +25,6 @@ const toolRegistry = [
     name: "Idea Builder",
     icon: "fa-solid fa-lightbulb",
     Component: IdeaBuilderTool,
-    visibleFor: ["demo", "live", "pro", "enterprise"],
-    lockedBelow: null,
-    accessLevelByTier: {
-      demo: "DEMO",
-      live: "CORE",
-      pro: "ADVANCED",
-      enterprise: "ENTERPRISE"
-    },
     runtimeStatus: "STABLE"
   },
 
@@ -41,13 +33,6 @@ const toolRegistry = [
     name: "Problem Validator",
     icon: "fa-solid fa-circle-question",
     Component: ProblemValidatorTool,
-    visibleFor: ["demo", "live", "pro", "enterprise"],
-    lockedBelow: "live",
-    accessLevelByTier: {
-      live: "CORE",
-      pro: "ADVANCED",
-      enterprise: "ENTERPRISE"
-    },
     runtimeStatus: "BETA"
   },
 
@@ -56,13 +41,6 @@ const toolRegistry = [
     name: "Solution Mapper",
     icon: "fa-solid fa-diagram-project",
     Component: SolutionMapperTool,
-    visibleFor: ["demo", "live", "pro", "enterprise"],
-    lockedBelow: "live",
-    accessLevelByTier: {
-      live: "CORE",
-      pro: "ADVANCED",
-      enterprise: "ENTERPRISE"
-    },
     runtimeStatus: "BETA"
   },
 
@@ -71,14 +49,6 @@ const toolRegistry = [
     name: "Value Proposition",
     icon: "fa-solid fa-gem",
     Component: ValuePropositionTool,
-    visibleFor: ["demo", "live", "pro", "enterprise"],
-    lockedBelow: "live",
-    accessLevelByTier: {
-      demo: "DEMO",
-      live: "CORE",
-      pro: "ADVANCED",
-      enterprise: "ENTERPRISE"
-    },
     runtimeStatus: "STABLE"
   },
 
@@ -87,14 +57,6 @@ const toolRegistry = [
     name: "Target Audience",
     icon: "fa-solid fa-bullseye",
     Component: TargetAudienceTool,
-    visibleFor: ["demo", "live", "pro", "enterprise"],
-    lockedBelow: "live",
-    accessLevelByTier: {
-      demo: "DEMO",
-      live: "CORE",
-      pro: "ADVANCED",
-      enterprise: "ENTERPRISE"
-    },
     runtimeStatus: "STABLE"
   },
 
@@ -103,12 +65,6 @@ const toolRegistry = [
     name: "Market Snapshot",
     icon: "fa-solid fa-chart-line",
     Component: MarketSnapshotTool,
-    visibleFor: ["demo", "live", "pro", "enterprise"],
-    lockedBelow: "pro",
-    accessLevelByTier: {
-      pro: "ADVANCED",
-      enterprise: "ENTERPRISE"
-    },
     runtimeStatus: "EXPERIMENTAL"
   },
 
@@ -117,14 +73,6 @@ const toolRegistry = [
     name: "Competitor Breakdown",
     icon: "fa-solid fa-chess",
     Component: CompetitorBreakdownTool,
-    visibleFor: ["demo", "live", "pro", "enterprise"],
-    lockedBelow: "pro",
-    accessLevelByTier: {
-      demo: "DEMO",
-      live: "CORE",
-      pro: "ADVANCED",
-      enterprise: "ENTERPRISE"
-    },
     runtimeStatus: "STABLE"
   },
 
@@ -133,12 +81,6 @@ const toolRegistry = [
     name: "SWOT Generator",
     icon: "fa-solid fa-table-cells",
     Component: SWOTTool,
-    visibleFor: ["demo", "live", "pro", "enterprise"],
-    lockedBelow: "pro",
-    accessLevelByTier: {
-      pro: "ADVANCED",
-      enterprise: "ENTERPRISE"
-    },
     runtimeStatus: "STABLE"
   },
 
@@ -147,14 +89,6 @@ const toolRegistry = [
     name: "Assumption Test",
     icon: "fa-solid fa-flask",
     Component: AssumptionTestTool,
-    visibleFor: ["demo", "live", "pro", "enterprise"],
-    lockedBelow: "pro",
-    accessLevelByTier: {
-      demo: "DEMO",
-      live: "CORE",
-      pro: "ADVANCED",
-      enterprise: "ENTERPRISE"
-    },
     runtimeStatus: "STABLE"
   },
 
@@ -163,14 +97,6 @@ const toolRegistry = [
     name: "Risk Register",
     icon: "fa-solid fa-triangle-exclamation",
     Component: RiskRegisterTool,
-    visibleFor: ["demo", "live", "pro", "enterprise"],
-    lockedBelow: "pro",
-    accessLevelByTier: {
-      demo: "DEMO",
-      live: "CORE",
-      pro: "ADVANCED",
-      enterprise: "ENTERPRISE"
-    },
     runtimeStatus: "STABLE"
   },
 
@@ -179,14 +105,6 @@ const toolRegistry = [
     name: "Feature Prioritizer",
     icon: "fa-solid fa-list-check",
     Component: FeaturePrioritizerTool,
-    visibleFor: ["demo", "live", "pro", "enterprise"],
-    lockedBelow: "pro",
-    accessLevelByTier: {
-      demo: "DEMO",
-      live: "CORE",
-      pro: "ADVANCED",
-      enterprise: "ENTERPRISE"
-    },
     runtimeStatus: "STABLE"
   },
 
@@ -195,14 +113,6 @@ const toolRegistry = [
     name: "MVP Scope",
     icon: "fa-solid fa-box-open",
     Component: MVPScopeTool,
-    visibleFor: ["demo", "live", "pro", "enterprise"],
-    lockedBelow: "pro",
-    accessLevelByTier: {
-      demo: "DEMO",
-      live: "CORE",
-      pro: "ADVANCED",
-      enterprise: "ENTERPRISE"
-    },
     runtimeStatus: "STABLE"
   },
 
@@ -211,14 +121,6 @@ const toolRegistry = [
     name: "Roadmap",
     icon: "fa-solid fa-route",
     Component: RoadmapTool,
-    visibleFor: ["demo", "live", "pro", "enterprise"],
-    lockedBelow: "pro",
-    accessLevelByTier: {
-      demo: "DEMO",
-      live: "CORE",
-      pro: "ADVANCED",
-      enterprise: "ENTERPRISE"
-    },
     runtimeStatus: "STABLE"
   },
 
@@ -227,14 +129,6 @@ const toolRegistry = [
     name: "User Flow",
     icon: "fa-solid fa-arrows-turn-right",
     Component: UserFlowTool,
-    visibleFor: ["demo", "live", "pro", "enterprise"],
-    lockedBelow: "pro",
-    accessLevelByTier: {
-      demo: "DEMO",
-      live: "CORE",
-      pro: "ADVANCED",
-      enterprise: "ENTERPRISE"
-    },
     runtimeStatus: "STABLE"
   },
 
@@ -243,14 +137,6 @@ const toolRegistry = [
     name: "Monetization",
     icon: "fa-solid fa-coins",
     Component: MonetizationTool,
-    visibleFor: ["demo", "live", "pro", "enterprise"],
-    lockedBelow: "pro",
-    accessLevelByTier: {
-      demo: "DEMO",
-      live: "CORE",
-      pro: "ADVANCED",
-      enterprise: "ENTERPRISE"
-    },
     runtimeStatus: "STABLE"
   },
 
@@ -259,14 +145,6 @@ const toolRegistry = [
     name: "Pitch Outline",
     icon: "fa-solid fa-person-chalkboard",
     Component: PitchOutlineTool,
-    visibleFor: ["demo", "live", "pro", "enterprise"],
-    lockedBelow: "live",
-    accessLevelByTier: {
-      demo: "DEMO",
-      live: "CORE",
-      pro: "ADVANCED",
-      enterprise: "ENTERPRISE"
-    },
     runtimeStatus: "STABLE"
   },
 
@@ -275,14 +153,6 @@ const toolRegistry = [
     name: "One Pager",
     icon: "fa-solid fa-file-lines",
     Component: OnePagerTool,
-    visibleFor: ["demo", "live", "pro", "enterprise"],
-    lockedBelow: "live",
-    accessLevelByTier: {
-      demo: "DEMO",
-      live: "CORE",
-      pro: "ADVANCED",
-      enterprise: "ENTERPRISE"
-    },
     runtimeStatus: "STABLE"
   },
 
@@ -291,14 +161,6 @@ const toolRegistry = [
     name: "Executive Summary",
     icon: "fa-solid fa-briefcase",
     Component: ExecutiveSummaryTool,
-    visibleFor: ["demo", "live", "pro", "enterprise"],
-    lockedBelow: "pro",
-    accessLevelByTier: {
-      demo: "DEMO",
-      live: "CORE",
-      pro: "ADVANCED",
-      enterprise: "ENTERPRISE"
-    },
     runtimeStatus: "STABLE"
   },
 
@@ -308,13 +170,6 @@ const toolRegistry = [
     icon: "fa-solid fa-file-export",
     Component: ExportTool,
     insertable: false, // downloads files, so it adds nothing to the canvas
-    visibleFor: ["demo", "live", "pro", "enterprise"],
-    lockedBelow: "live",
-    accessLevelByTier: {
-      live: "CORE",
-      pro: "ADVANCED",
-      enterprise: "ENTERPRISE"
-    },
     runtimeStatus: "STABLE"
   },
 
@@ -323,14 +178,6 @@ const toolRegistry = [
     name: "Dashboard Summary",
     icon: "fa-solid fa-gauge-high",
     Component: DashboardSummaryTool,
-    visibleFor: ["demo", "live", "pro", "enterprise"],
-    lockedBelow: "live",
-    accessLevelByTier: {
-      demo: "DEMO",
-      live: "CORE",
-      pro: "ADVANCED",
-      enterprise: "ENTERPRISE"
-    },
     runtimeStatus: "STABLE"
   }
 ];

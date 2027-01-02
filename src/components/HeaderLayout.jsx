@@ -2,7 +2,6 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import Breadcrumbs from "./Breadcrumbs";
-import { useAppAccess } from "../contexts/AppAccessContext";
 import AvatarDisplay from "./AvatarDisplay";
 import "../styles/HeaderLayout.css";
 import { getSavedUser } from "../utils/storage";
@@ -10,7 +9,6 @@ import { getSavedUser } from "../utils/storage";
 const HeaderLayout = ({ onOpenMobile = () => {}, mobileOpen = false }) => {
   const navigate = useNavigate();
   const user = getSavedUser();
-  const { isDemo } = useAppAccess();
 
   const initials = (() => {
     const name = (user?.displayName || user?.fullName || "IdeaCodex").trim();
@@ -40,9 +38,7 @@ const HeaderLayout = ({ onOpenMobile = () => {}, mobileOpen = false }) => {
           name={user?.displayName || user?.fullName || "IdeaCodex"}
           variant="header"
           placeholderMode="choiceModal"
-          onClickLive={() => {
-            if (!isDemo) navigate("/choice");
-          }}
+          onClickLive={() => navigate("/choice")}
         />
       </div>
     </header>

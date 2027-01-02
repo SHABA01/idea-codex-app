@@ -102,34 +102,12 @@
   transform: scale(0.9);
 }
 
-.launcher-item.locked {
-  opacity: 0.45;
-  cursor: not-allowed;
+/* On a phone the panel takes the screen's width, so the names and icons stay in view */
+@media (max-width: 480px) {
+  .studio-tool-launcher {
+    right: 12px;
+    left: 12px;
+    width: auto;
+    min-width: 0;
+  }
 }
-
-/* Push badge to the right */
-.tool-spacer {
-  margin-left: auto;
-}
-
-/* Badges — reuse sidebar sizing */
-.launcher-item .badge {
-  font-size: 0.65rem;
-  padding: 2px 6px;
-  border-radius: 6px;
-  font-weight: 700;
-}
-
-/* Match sidebar badge colors */
-.badge-demo,
-.badge-core,
-.badge-advanced,
-.badge-enterprise {
-  background: #facc15;
-  color: #422006;
-}
-
-.badge-locked {
-  background: transparent;
-}
-

@@ -1,10 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { useAppAccess } from "../../contexts/AppAccessContext";
 import { dashboardConfig } from "./dashboardConfig";
-import { resolveDashboardWidgetState } from "./dashboardRules";
 
 import DashboardPanel from "./DashboardPanel";
-import AccessGate from "../../components/access/AccessGate";
 
 import StatsWidget from "../../widgets/dashboard/StatsWidget";
 import ActivityWidget from "../../widgets/dashboard/ActivityWidget";
@@ -27,7 +24,6 @@ const widgetRegistry = {
 };
 
 const Dashboard = () => {
-  const { tier } = useAppAccess();
   const scrollRefs = useRef({});
   const [overflow, setOverflow] = useState({});
 
@@ -38,7 +34,7 @@ const Dashboard = () => {
       map[key] = el.scrollWidth > el.clientWidth;
     });
     setOverflow(map);
-  }, [tier]);
+  }, []);
 
   const scrollBy = (key, dir) => {
     scrollRefs.current[key]?.scrollBy({
@@ -52,69 +48,56 @@ const Dashboard = () => {
       <p className="dashboard-note">
         These are sample numbers, to show what your dashboard will look like. They are not your results.
       </p>
-      {dashboardConfig.map((section) => {
-        if (!section.visibleFor.includes(tier)) return null;
+      {dashboardConfig.map((section) => (
+        <section key={section.section} className="dashboard-section">
+          <h2>{section.title}</h2>
 
-        return (
-          <section key={section.section} className="dashboard-section">
-            <h2>{section.title}</h2>
-
-            <div className="dashboard-carousel">
-              {overflow[section.section] && (
-                <button
-                  className="carousel-btn left"
-                  onClick={() => scrollBy(section.section, -1)}
-                >
-                  ‹
-                </button>
-              )}
-
-              <div
-                className="dashboard-scroll"
-                ref={(el) =>
-                  (scrollRefs.current[section.section] = el)
-                }
+          <div className="dashboard-carousel">
+            {overflow[section.section] && (
+              <button
+                className="carousel-btn left"
+                onClick={() => scrollBy(section.section, -1)}
               >
-                <div className="dashboard-row">
-                  {section.widgets.map((widget) => {
-                    const state =
-                      resolveDashboardWidgetState(widget, tier);
-                    if (!state.visible) return null;
+                ‹
+              </button>
+            )}
 
-                    const Widget =
-                      widgetRegistry[widget.component];
-                    if (!Widget) return null;
+            <div
+              className="dashboard-scroll"
+              ref={(el) =>
+                (scrollRefs.current[section.section] = el)
+              }
+            >
+              <div className="dashboard-row">
+                {section.widgets.map((widget) => {
+                  const Widget =
+                    widgetRegistry[widget.component];
+                  if (!Widget) return null;
 
-                    return (
-                      <AccessGate
-                        key={widget.id}
-                        state={state}
-                        label={widget.title}
-                      >
-                        <DashboardPanel
-                          title={widget.title}
-                          badge="Sample"
-                        >
-                          <Widget />
-                        </DashboardPanel>
-                      </AccessGate>
-                    );
-                  })}
-                </div>
+                  return (
+                    <DashboardPanel
+                      key={widget.id}
+                      title={widget.title}
+                      badge="Sample"
+                    >
+                      <Widget />
+                    </DashboardPanel>
+                  );
+                })}
               </div>
-
-              {overflow[section.section] && (
-                <button
-                  className="carousel-btn right"
-                  onClick={() => scrollBy(section.section, 1)}
-                >
-                  ›
-                </button>
-              )}
             </div>
-          </section>
-        );
-      })}
+
+            {overflow[section.section] && (
+              <button
+                className="carousel-btn right"
+                onClick={() => scrollBy(section.section, 1)}
+              >
+                ›
+              </button>
+            )}
+          </div>
+        </section>
+      ))}
     </div>
   );
 };

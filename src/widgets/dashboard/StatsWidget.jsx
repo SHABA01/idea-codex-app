@@ -5,11 +5,7 @@ import {
 } from "../../utils/dashboardChartData";
 
 
-const StatsWidget = ({ mode }) => {
-  if (mode === "limited") {
-    return <p>Upgrade to unlock analytics.</p>;
-  }
-
+const StatsWidget = () => {
   return (
     <>
       <BaseChart
