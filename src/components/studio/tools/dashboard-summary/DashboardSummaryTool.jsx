@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useKeptState } from "../../../../hooks/useKeptState";
 import { dashboardSummarySchema } from "./dashboardSummarySchema";
 import ToolStepShell from "../common/ToolStepShell";
 import { useToolOutput } from "../../../../hooks/useToolOutput";
@@ -13,7 +13,7 @@ import { useToolOutput } from "../../../../hooks/useToolOutput";
  * This is an intentional executive abstraction layer.
  */
 export default function DashboardSummaryTool({ onDraftChange, onReadyChange }) {
-  const [summary, setSummary] = useState({
+  const [summary, setSummary] = useKeptState("tool-dashboard-summary", {
     idea: "",
     market: "",
     traction: "",

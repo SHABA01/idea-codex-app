@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
+import { useKeptState } from "../../../../hooks/useKeptState";
 import ToolStepShell from "../common/ToolStepShell";
 import { useToolOutput } from "../../../../hooks/useToolOutput";
 import { featurePrioritizerSchema } from "./featurePrioritizerSchema";
@@ -7,7 +8,7 @@ const computeScore = (f) =>
   ((f.reach * f.impact * f.confidence) / Math.max(f.effort, 1)).toFixed(2);
 
 export default function FeaturePrioritizerTool({ onDraftChange, onReadyChange }) {
-  const [features, setFeatures] = useState([
+  const [features, setFeatures] = useKeptState("tool-feature-prioritizer", [
     {
       name: "",
       description: "",

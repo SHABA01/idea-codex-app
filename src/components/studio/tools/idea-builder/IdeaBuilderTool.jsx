@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
+import { useKeptState } from "../../../../hooks/useKeptState";
 import ToolStepShell from "../common/ToolStepShell";
 import { useToolOutput } from "../../../../hooks/useToolOutput";
 import { ideaBuilderSchema } from "./ideaBuilderSchema";
@@ -8,7 +9,7 @@ export default function IdeaBuilderTool({
   onDraftChange,
   onReadyChange
 }) {
-  const [data, setData] = useState({
+  const [data, setData] = useKeptState("tool-idea-builder", {
     ideaName: "",
     oneLiner: "",
     problemDescription: "",

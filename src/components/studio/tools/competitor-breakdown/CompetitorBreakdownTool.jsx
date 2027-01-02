@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
+import { useKeptState } from "../../../../hooks/useKeptState";
 import ToolStepShell from "../common/ToolStepShell";
 import { useToolOutput } from "../../../../hooks/useToolOutput";
 import { competitorBreakdownSchema } from "./competitorBreakdownSchema";
@@ -11,7 +12,7 @@ import { competitorBreakdownSchema } from "./competitorBreakdownSchema";
  * across positioning, strengths, weaknesses, and differentiation.
  */
 export default function CompetitorBreakdownTool({ onDraftChange, onReadyChange }) {
-  const [competitors, setCompetitors] = useState([
+  const [competitors, setCompetitors] = useKeptState("tool-competitor-breakdown", [
     {
       id: crypto.randomUUID(),
       name: "",

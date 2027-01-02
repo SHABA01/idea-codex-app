@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useKeptState } from "../../../../hooks/useKeptState";
 import { executiveSummarySchema } from "./executiveSummarySchema";
 import ToolStepShell from "../common/ToolStepShell";
 import { useToolOutput } from "../../../../hooks/useToolOutput";
@@ -14,7 +14,7 @@ import { useToolOutput } from "../../../../hooks/useToolOutput";
  * This is a standalone executive artifact.
  */
 export default function ExecutiveSummaryTool({ onDraftChange, onReadyChange }) {
-  const [data, setData] = useState({
+  const [data, setData] = useKeptState("tool-executive-summary", {
     overview: "",
     problem: "",
     solution: "",

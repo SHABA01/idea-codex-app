@@ -1,5 +1,6 @@
 import { useState, useMemo, useCallback } from "react";
 import { countUse } from "../utils/usage";
+import { forgetKept, useKeptState } from "./useKeptState";
 
 /**
  * useStudioTool
@@ -12,7 +13,7 @@ import { countUse } from "../utils/usage";
  */
 export function useStudioTool({ toolRegistry, onInsertBlock }) {
   const [isLauncherOpen, setLauncherOpen] = useState(false);
-  const [activeToolId, setActiveToolId] = useState(null);
+  const [activeToolId, setActiveToolId] = useKeptState("open-tool", "");
   const [draft, setDraft] = useState(null);
   const [status, setStatus] = useState("draft"); // draft | ready | locked
   const [hint, setHint] = useState(""); // what is still missing before insert
@@ -46,7 +47,7 @@ export function useStudioTool({ toolRegistry, onInsertBlock }) {
   };
 
   const closeTool = () => {
-    setActiveToolId(null);
+    setActiveToolId("");
     setDraft(null);
     setStatus("draft");
     setHint("");
@@ -79,6 +80,7 @@ export function useStudioTool({ toolRegistry, onInsertBlock }) {
       createdAt: Date.now()
     });
     countUse("tool", activeTool.id);
+    forgetKept(`tool-${activeTool.id}`); // start empty next time
 
     closeTool();
   };

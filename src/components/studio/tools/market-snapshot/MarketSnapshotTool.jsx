@@ -1,10 +1,10 @@
-import { useState } from "react";
+import { useKeptState } from "../../../../hooks/useKeptState";
 import ToolStepShell from "../common/ToolStepShell";
 import { useToolOutput } from "../../../../hooks/useToolOutput";
 import { marketSnapshotSchema } from "./marketSnapshotSchema";
 
 export default function MarketSnapshotTool({ onDraftChange, onReadyChange }) {
-  const [data, setData] = useState({
+  const [data, setData] = useKeptState("tool-market-snapshot", {
     targetCustomer: "",
     customerContext: "",
     marketStage: "",

@@ -1,10 +1,11 @@
 import React, { useState, useRef, useEffect } from "react";
 import VoiceButton from "../../VoiceButton";
 import { voiceSupported } from "../../../hooks/useVoiceTyping";
+import { useKeptState } from "../../../hooks/useKeptState";
 import "../../../styles/AIBar.css";
 
 export default function AIBar({ onSend, onStop, isGenerating, placeholder, action }) {
-  const [value, setValue] = useState("");
+  const [value, setValue] = useKeptState("message", "");
   const [isMultiline, setIsMultiline] = useState(false);
 
   const textareaRef = useRef(null);

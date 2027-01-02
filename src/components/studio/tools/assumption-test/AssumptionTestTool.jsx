@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
+import { useKeptState } from "../../../../hooks/useKeptState";
 import ToolStepShell from "../common/ToolStepShell";
 import { useToolOutput } from "../../../../hooks/useToolOutput";
 import { assumptionTestSchema } from "./assumptionTestSchema";
@@ -13,7 +14,7 @@ import { assumptionTestSchema } from "./assumptionTestSchema";
  * Structured assumption objects with risk and validation paths.
  */
 export default function AssumptionTestTool({ onDraftChange, onReadyChange }) {
-  const [assumptions, setAssumptions] = useState([
+  const [assumptions, setAssumptions] = useKeptState("tool-assumption-test", [
     {
       id: crypto.randomUUID(),
       assumption: "",

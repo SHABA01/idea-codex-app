@@ -1,31 +1,32 @@
 // src/App.jsx
-import React, { lazy, Suspense } from "react";
+import React, { Suspense, useEffect } from "react";
 import { BrowserRouter as Router, Navigate, Routes, Route, useLocation } from "react-router-dom";
 
 import LandingPage from "./pages/LandingPage";
 
 import { LoaderProvider } from "./contexts/LoaderContext";
+import { loadPage, loadPagesEarly } from "./utils/loadPage";
 
 // import ProcessLoader from "./components/loaders/ProcessLoader";
 // import SplashRouteWrapper from "./routes/SplashRouteWrapper";
 
 // Each page loads when it is opened, so a phone on slow data gets only what it needs
-const AuthPage = lazy(() => import("./pages/AuthPage"));
-const ChoiceModal = lazy(() => import("./pages/ChoiceModal"));
-const StudioPage = lazy(() => import("./pages/Studio"));
-const Gallery = lazy(() => import("./pages/Gallery"));
-const Recommended = lazy(() => import("./pages/Recommended"));
-const Trending = lazy(() => import("./pages/Trending"));
-const Templates = lazy(() => import("./pages/Templates"));
-const Extensions = lazy(() => import("./pages/Extensions"));
-const AITools = lazy(() => import("./pages/AITools"));
-const Dashboard = lazy(() => import("./pages/dashboard/Dashboard"));
-const Community = lazy(() => import("./pages/Community"));
-const Collab = lazy(() => import("./pages/Collaborations"));
-const Profile = lazy(() => import("./pages/Profile"));
-const Settings = lazy(() => import("./pages/Settings"));
-const PageNotFound = lazy(() => import("./pages/PageNotFound"));
-const AppLayout = lazy(() => import("./layouts/AppLayout"));
+const AuthPage = loadPage(() => import("./pages/AuthPage"));
+const ChoiceModal = loadPage(() => import("./pages/ChoiceModal"));
+const StudioPage = loadPage(() => import("./pages/Studio"));
+const Gallery = loadPage(() => import("./pages/Gallery"));
+const Recommended = loadPage(() => import("./pages/Recommended"));
+const Trending = loadPage(() => import("./pages/Trending"));
+const Templates = loadPage(() => import("./pages/Templates"));
+const Extensions = loadPage(() => import("./pages/Extensions"));
+const AITools = loadPage(() => import("./pages/AITools"));
+const Dashboard = loadPage(() => import("./pages/dashboard/Dashboard"));
+const Community = loadPage(() => import("./pages/Community"));
+const Collab = loadPage(() => import("./pages/Collaborations"));
+const Profile = loadPage(() => import("./pages/Profile"));
+const Settings = loadPage(() => import("./pages/Settings"));
+const PageNotFound = loadPage(() => import("./pages/PageNotFound"));
+const AppLayout = loadPage(() => import("./layouts/AppLayout"));
 
 // The checker used to be its own page. Testers still have links to it, with their code after the #
 const OldCheckPage = () => (
@@ -33,6 +34,8 @@ const OldCheckPage = () => (
 );
 
 const App = () => {
+  useEffect(loadPagesEarly, []);
+
   return (
     <LoaderProvider>
       <Router>
