@@ -53,6 +53,26 @@
   /*--ai-bar-height: 160px;  expanded height */
 }
 
+/* Opens a panel, so it sits apart from the voice and send buttons */
+.composer-check {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--accent-gold);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--accent-gold);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.composer-check:hover {
+  background: rgb(var(--glow) / 0.12);
+}
+
 /* ===============================
    TEXTAREA (AUTO-GROW)
    =============================== */
@@ -152,5 +172,19 @@
 @media (max-width: 900px) {
   .ai-bar {
     width: 95%;
+  }
+}
+
+/* On a phone the words get a line of their own, with the buttons under them */
+@media (max-width: 600px) {
+  .ai-composer:has(.composer-check) {
+    flex-wrap: wrap;
+    padding: 6px 10px 10px;
+    border-radius: 24px;
+  }
+
+  .ai-composer:has(.composer-check) textarea {
+    order: -1;
+    flex-basis: 100%;
   }
 }

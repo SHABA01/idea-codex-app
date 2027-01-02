@@ -8,7 +8,7 @@ import "../../../styles/StudioCanvas.css";
 
 const NEAR_BOTTOM_PX = 80;
 
-export default function StudioCanvas({ blocks = [], isTyping = false, mode, canAsk, onChallenge, onEdit, onRemove, sorter }) {
+export default function StudioCanvas({ blocks = [], isTyping = false, mode, canAsk, onChallenge, onEdit, onRemove, sorter, onCheck }) {
   const isEmpty = blocks.length === 0;
   const lastSavedAt = blocks.at(-1)?.createdAt;
 
@@ -117,9 +117,14 @@ export default function StudioCanvas({ blocks = [], isTyping = false, mode, canA
             <p className="secondary">
               {mode.hint}.{" "}
               {mode.funder
-                ? "Press Check my application to start."
+                ? "Paste your questions and answers to start."
                 : "Describe your idea below, or open Tools to write down what you have decided."}
             </p>
+            {mode.funder && onCheck && (
+              <button type="button" className="judge-action" onClick={onCheck}>
+                Check my application
+              </button>
+            )}
           </div>
         </div>
       </div>

@@ -80,6 +80,12 @@ export default function Studio() {
 
   const showForm = Boolean(mode.funder && code && isFormOpen);
 
+  const openApplication = () => {
+    forms.close();
+    setIsFormOpen(true);
+  };
+  const checkLabel = visibleBlocks.some((b) => b.role === "report") ? "Edit and check again" : "Check my application";
+
   const stopAll = () => {
     chat.stop();
     application.stop();
@@ -127,6 +133,7 @@ export default function Studio() {
           onEdit={showTool}
           onRemove={removeBlock}
           sorter={sorter}
+          onCheck={code && !showForm ? openApplication : undefined}
         />
       }
       flyout={
@@ -205,13 +212,12 @@ export default function Studio() {
               mode.funder && !showForm && (
                 <button
                   type="button"
-                  className="judge-action"
-                  onClick={() => {
-                    forms.close();
-                    setIsFormOpen(true);
-                  }}
+                  className="composer-check"
+                  onClick={openApplication}
+                  title={checkLabel}
+                  aria-label={checkLabel}
                 >
-                  {visibleBlocks.some((b) => b.role === "report") ? "Edit and check again" : "Check my application"}
+                  <i className="fa-solid fa-clipboard-check" aria-hidden="true" /> Check
                 </button>
               )
             }

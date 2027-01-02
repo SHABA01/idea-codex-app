@@ -93,11 +93,11 @@ export default function AIBar({ onSend, onStop, isGenerating, placeholder, actio
 
   return (
     <div ref={barRef} className="ai-bar">
-      {action}
       <div
         ref={composerRef}
         className={`ai-composer ${isMultiline ? "multiline" : ""}`}
       >
+        {action}
         <textarea
           ref={textareaRef}
           value={value}

@@ -51,7 +51,8 @@
 }
 
 .application-form button:focus-visible,
-.judge-action:focus-visible {
+.judge-action:focus-visible,
+.composer-check:focus-visible {
   outline: 2px solid var(--text-primary);
   outline-offset: 2px;
 }
@@ -63,8 +64,8 @@
   color: var(--text-primary);
 }
 
-.judge-action {
-  align-self: center;
+.canvas-empty .judge-action {
+  margin-top: 16px;
 }
 
 .criteria-note a {
