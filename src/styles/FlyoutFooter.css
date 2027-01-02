@@ -12,9 +12,18 @@
   align-self: center;
 }
 
-.flyout-footer .tool-hint {
-  display: block;
-  margin-right: 10px;
+.flyout-undo-btn {
+  margin-right: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-secondary);
+}
+
+.flyout-undo-btn.asking {
+  border-color: var(--danger);
+  color: var(--danger);
 }
 
 .flyout-insert-btn:disabled {

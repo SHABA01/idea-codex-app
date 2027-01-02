@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { findMode } from "../../modes/modeConfig";
-import toolRegistry from "../../components/studio/tools/ToolRegistry";
+import { currentTool, findForm } from "../../../shared/forms";
 import { readCode } from "../../utils/api";
 import { deleteUsage, loadUsage } from "../../utils/usage";
 import { Columns, Rows } from "./Charts";
@@ -17,7 +17,7 @@ const EXPORTS = { markdown: "Markdown", pdf: "PDF", pitch: "a pitch deck" };
 const JUDGE = "/studio?mode=grant-reviewer";
 
 const modeName = (id) => findMode(id)?.label || id;
-const toolName = (id) => toolRegistry.find((tool) => tool.id === id)?.name || id;
+const toolName = (id) => findForm(currentTool(id))?.name || id;
 const plural = (count, one, many = `${one}s`) => `${count} ${count === 1 ? one : many}`;
 const showDay = (value, options = { day: "numeric", month: "short" }) =>
   new Date(value).toLocaleDateString("en-GB", options);
@@ -82,7 +82,7 @@ const describe = ({ kind, item, score }) =>
   ({
     chat: `Talked with ${modeName(item)}`,
     check: `Checked an application and scored ${score}`,
-    tool: `Used ${toolName(item)}`,
+    tool: `Saved the ${toolName(item)} form`,
     export: `Exported as ${EXPORTS[item] || item}`
   })[kind];
 
@@ -167,7 +167,7 @@ function Usage({ data }) {
       <Panel title="Thinking modes used" isEmpty={!data.modes.length} empty={<Link to="/studio">Start a chat in the Studio</Link>}>
         <Rows name="Messages by mode" items={named(data.modes, modeName)} />
       </Panel>
-      <Panel title="Tools used" isEmpty={!data.tools.length} empty="Open Tools in the Studio and insert a result to see it here.">
+      <Panel title="Tools used" isEmpty={!data.tools.length} empty="Open Tools in the Studio and save a form to see it here.">
         <Rows name="Uses by tool" items={named(data.tools, toolName)} />
       </Panel>
     </>

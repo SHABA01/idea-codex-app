@@ -9,7 +9,8 @@ export function useThinkingChat({ blocks, addBlock, updateBlock, application, co
   const stop = useCallback(() => abortRef.current?.abort(), []);
   useEffect(() => stop, [stop]); // leaving the Studio stops the answer
 
-  const send = async (modeId, text) => {
+  /** `extra` is kept with the message, such as which form it is about. */
+  const send = async (modeId, text, extra) => {
     if (abortRef.current) return;
 
     const history = blocks
@@ -22,7 +23,7 @@ export function useThinkingChat({ blocks, addBlock, updateBlock, application, co
 
     const id = crypto.randomUUID();
     const answerId = `${id}-ai`;
-    addBlock({ id, role: "user", modeId, content: text, createdAt: Date.now() });
+    addBlock({ id, role: "user", modeId, content: text, createdAt: Date.now(), ...extra });
 
     const controller = new AbortController();
     abortRef.current = controller;

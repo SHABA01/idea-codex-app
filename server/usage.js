@@ -1,3 +1,5 @@
+import { currentTool } from "../shared/forms.js";
+import { currentMode } from "../shared/modes.js";
 import tonyElumelu from "../checker/funders/tony-elumelu.js";
 import { errorResponse, givenCode, readJson, UserError } from "./ai.js";
 import { hasDatabase, query } from "./db.js";
@@ -53,6 +55,16 @@ function readTimeZone(value) {
   }
 }
 
+/** Adds up the counts of modes and tools that were merged, and keeps the six most used. */
+function mostUsed(rows, currentId) {
+  const counts = new Map();
+  for (const { item, count } of rows) counts.set(currentId(item), (counts.get(currentId(item)) || 0) + count);
+  return [...counts]
+    .map(([item, count]) => ({ item, count }))
+    .sort((a, b) => b.count - a.count || a.item.localeCompare(b.item))
+    .slice(0, 6);
+}
+
 /** The numbers for one person, or for everyone when `device` is null. */
 async function summarise(device, days, timeZone) {
   const today = "(now() at time zone $3)::date";
@@ -84,8 +96,8 @@ async function summarise(device, days, timeZone) {
        group by day order by day`,
       values
     ),
-    query(`select item, count(*)::int as count ${from} and kind = 'chat' group by item order by count desc, item limit 6`, values),
-    query(`select item, count(*)::int as count ${from} and kind = 'tool' group by item order by count desc, item limit 6`, values),
+    query(`select item, count(*)::int as count ${from} and kind = 'chat' group by item`, values),
+    query(`select item, count(*)::int as count ${from} and kind = 'tool' group by item`, values),
     // One person: their latest check. Everyone: the average.
     device
       ? query(
@@ -114,8 +126,8 @@ async function summarise(device, days, timeZone) {
   return {
     totals,
     daily,
-    modes,
-    tools,
+    modes: mostUsed(modes, currentMode),
+    tools: mostUsed(tools, currentTool),
     criteria: criteria.map((c) => ({ ...c, label: criterionLabels[c.id] || c.id })),
     scores: device ? scores.reverse() : scores,
     recent

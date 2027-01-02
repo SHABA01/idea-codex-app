@@ -1,21 +1,33 @@
 import { useEffect, useState } from "react";
+import { upgradeProject } from "../utils/upgradeProject";
 
 const STORAGE_KEY = "ideacodex-app-project";
+const BACKUP_KEY = "ideacodex-app-project-before-forms"; // as it was before upgradeProject
 export const UNTITLED = "Untitled Project";
 
 /**
  * One project, kept in this browser.
- * Tool results show in every thinking mode. Chat messages carry a modeId, so
+ * Forms show in every thinking mode. Chat messages carry a modeId, so
  * each mode keeps its own conversation.
  */
 function loadProject() {
   try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    if (Array.isArray(saved?.blocks)) return { ...saved, name: saved.name || UNTITLED };
+    const text = localStorage.getItem(STORAGE_KEY);
+    const saved = JSON.parse(text);
+    if (Array.isArray(saved?.blocks)) {
+      const project = { ...saved, name: saved.name || UNTITLED };
+      if (project.version) return project;
+      try {
+        localStorage.setItem(BACKUP_KEY, text);
+      } catch {
+        // No room for a copy
+      }
+      return upgradeProject(project);
+    }
   } catch {
     // Nothing saved, or it can't be read: start fresh
   }
-  return { id: "default", name: UNTITLED, blocks: [], lastUpdated: null };
+  return { version: 2, id: "default", name: UNTITLED, blocks: [], lastUpdated: null };
 }
 
 export function useStudioProjects() {
@@ -37,6 +49,11 @@ export function useStudioProjects() {
 
   const addBlock = (block) => setBlocks((blocks) => [...blocks, block]);
 
+  /** Adds the block at the end, in place of an earlier one with the same id. */
+  const saveBlock = (block) => setBlocks((blocks) => [...blocks.filter((b) => b.id !== block.id), block]);
+
+  const removeBlock = (id) => setBlocks((blocks) => blocks.filter((b) => b.id !== id));
+
   const updateBlock = (id, changes) =>
     setBlocks((blocks) => blocks.map((b) => (b.id === id ? { ...b, ...changes } : b)));
 
@@ -46,5 +63,5 @@ export function useStudioProjects() {
   const rename = (name) =>
     setProject((p) => ({ ...p, name: name.trim() || UNTITLED, lastUpdated: Date.now() }));
 
-  return { project, isSaved, addBlock, updateBlock, clearChat, rename };
+  return { project, isSaved, addBlock, updateBlock, saveBlock, removeBlock, clearChat, rename };
 }

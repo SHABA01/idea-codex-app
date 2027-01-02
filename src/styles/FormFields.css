@@ -1,0 +1,128 @@
+.form-fields,
+.form-fields section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.form-fields h4 {
+  margin: 8px 0 0;
+  color: var(--accent-gold);
+  font-size: 0.95rem;
+}
+
+.form-hint {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.form-field label {
+  color: var(--text-primary);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.form-field textarea,
+.form-field select {
+  width: 100%;
+  min-height: 42px;
+  margin: 0;
+  padding: 9px 11px;
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  resize: none;
+  overflow: hidden;
+}
+
+.form-field textarea:focus,
+.form-field select:focus {
+  border-color: var(--accent-gold);
+  outline: 1px solid var(--accent-gold);
+}
+
+/* Filled in from the chat, and not checked yet */
+.form-field.to-check textarea,
+.form-list.to-check fieldset {
+  border-color: var(--accent-gold);
+  background: rgb(var(--glow) / 0.08);
+}
+
+.to-check > small {
+  color: var(--accent-gold);
+  font-size: 0.75rem;
+}
+
+.form-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.form-list fieldset {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+}
+
+.form-list legend {
+  padding: 0 6px;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+}
+
+.form-list legend::first-letter {
+  text-transform: uppercase;
+}
+
+.form-add,
+.form-remove {
+  align-self: flex-start;
+  padding: 7px 12px;
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--accent-gold);
+  font-size: 0.8rem;
+}
+
+.form-remove {
+  align-self: flex-end;
+  color: var(--text-secondary);
+}
+
+.form-check-note {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-left: 3px solid var(--accent-gold);
+  background: rgb(var(--glow) / 0.08);
+  color: var(--text-primary);
+  font-size: 0.85rem;
+}
+
+.form-check-note button {
+  margin-right: 8px;
+  padding: 2px 6px;
+  border: 0;
+  background: none;
+  color: var(--accent-gold);
+  font-weight: 600;
+  text-decoration: underline;
+}

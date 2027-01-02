@@ -8,11 +8,12 @@ const PREFIX = "ideacodex-kept-";
  */
 export function useKeptState(name, initial) {
   const key = PREFIX + name;
+  const start = () => (typeof initial === "function" ? initial() : initial);
   const [value, setValue] = useState(() => {
     try {
-      return JSON.parse(sessionStorage.getItem(key)) ?? initial;
+      return JSON.parse(sessionStorage.getItem(key)) ?? start();
     } catch {
-      return initial;
+      return start();
     }
   });
 

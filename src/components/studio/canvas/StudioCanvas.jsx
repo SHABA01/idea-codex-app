@@ -1,12 +1,14 @@
 import React, { useEffect, useRef, useState } from "react";
 import ChatBubble from "./ChatBubble";
 import CheckReport from "../../check/CheckReport";
+import ConfirmButton from "../../ConfirmButton";
+import { findForm } from "../../../../shared/forms";
 import { findMode } from "../../../modes/modeConfig";
 import "../../../styles/StudioCanvas.css";
 
 const NEAR_BOTTOM_PX = 80;
 
-export default function StudioCanvas({ blocks = [], isTyping = false, mode }) {
+export default function StudioCanvas({ blocks = [], isTyping = false, mode, canAsk, onChallenge, onEdit, onRemove, sorter }) {
   const isEmpty = blocks.length === 0;
 
   const timelineRef = useRef(null);
@@ -89,7 +91,7 @@ export default function StudioCanvas({ blocks = [], isTyping = false, mode }) {
       else bottomRef.current?.scrollIntoView({ behavior: "smooth" });
       forceRecomputeScrollState(); // 🔑
     });
-  }, [blocks.length, isTyping]);
+  }, [blocks.length, isTyping, blocks.at(-1)?.createdAt]); // a form saved again keeps the same length
 
   /* =========================
      Follow an answer while it is being written
@@ -115,13 +117,47 @@ export default function StudioCanvas({ blocks = [], isTyping = false, mode }) {
               {mode.hint}.{" "}
               {mode.funder
                 ? "Press Check my application to start."
-                : "Describe your idea below, or open Tools to work out the details first."}
+                : "Describe your idea below, or open Tools to write down what you have decided."}
             </p>
           </div>
         </div>
       </div>
     );
   }
+
+  const actionsFor = (block) => {
+    if (block.role === "user" && canAsk && !block.about) {
+      const isBusy = sorter.busyId === block.id;
+      return (
+        <button
+          className="msg-action-btn"
+          title="Copy your words into the form they belong to. You check it before saving."
+          disabled={Boolean(sorter.busyId)}
+          onClick={() => sorter.sort(block)}
+        >
+          {isBusy ? "Sorting…" : "→ Put in a form"}
+        </button>
+      );
+    }
+    if (block.role !== "tool") return null;
+    return (
+      <>
+        {canAsk && (
+          <button className="msg-action-primary" disabled={isTyping} onClick={() => onChallenge(block)}>
+            Challenge this
+          </button>
+        )}
+        {findForm(block.tool) && (
+          <button className="msg-action-btn" onClick={() => onEdit(block.tool)}>
+            Edit
+          </button>
+        )}
+        <ConfirmButton className="msg-action-btn" question="Delete for good?" onConfirm={() => onRemove(block.id)}>
+          Delete
+        </ConfirmButton>
+      </>
+    );
+  };
 
   /* =========================
      Render
@@ -143,19 +179,16 @@ export default function StudioCanvas({ blocks = [], isTyping = false, mode }) {
           }
 
           const prev = blocks[index - 1];
-          const isGrouped =
-            prev &&
-            block.role !== "tool" && // each tool result keeps its own header
-            prev.senderId === block.senderId &&
-            prev.role === block.role;
+          // Each form keeps its own header
+          const isGrouped = prev && block.role !== "tool" && prev.role === block.role;
 
           return (
             <ChatBubble
               key={block.id}
               block={block}
               isGrouped={isGrouped}
-              isMine={block.role === "user"}
-              highlightable={block.role !== "user"}
+              note={sorter.note?.id === block.id && sorter.note.text}
+              actions={actionsFor(block)}
             />
           );
         })}

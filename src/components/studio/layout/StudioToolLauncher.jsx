@@ -1,32 +1,25 @@
 import React, { useEffect, useRef } from "react";
-import toolRegistry from "../tools/ToolRegistry";
+import { tools } from "../toolList";
 import "../../../styles/StudioToolLauncher.css";
 
-/**
- * StudioToolLauncher
- *
- * Tool discovery surface.
- * Emits toolId only.
- */
-export default function StudioToolLauncher({
-  isOpen,
-  onClose,
-  onSelectTool
-}) {
+/** The list of forms, and Export. `statusOf` says what is in each one. */
+export default function StudioToolLauncher({ isOpen, onClose, onSelectTool, statusOf }) {
   const ref = useRef(null);
 
   useEffect(() => {
     if (!isOpen) return;
 
     const handleClickOutside = (e) => {
-      if (ref.current && !ref.current.contains(e.target)) {
-        onClose();
-      }
+      if (ref.current && !ref.current.contains(e.target)) onClose();
     };
+    const handleEscape = (e) => e.key === "Escape" && onClose();
 
     document.addEventListener("mousedown", handleClickOutside);
-    return () =>
+    document.addEventListener("keydown", handleEscape);
+    return () => {
       document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleEscape);
+    };
   }, [isOpen, onClose]);
 
   if (!isOpen) return null;
@@ -35,14 +28,17 @@ export default function StudioToolLauncher({
     <div className="studio-tool-launcher-backdrop">
       <aside ref={ref} className="studio-tool-launcher">
         <header className="launcher-header">
-          <strong>Studio Tools</strong>
-          <button className="launcher-close" onClick={onClose}>
+          <strong>Tools</strong>
+          <button className="launcher-close" onClick={onClose} aria-label="Close">
             ✕
           </button>
         </header>
+        <p className="launcher-intro">
+          Write down what you have decided. The AI reads your saved forms in every mode.
+        </p>
 
         <div className="launcher-list">
-          {toolRegistry.map(({ id, name, icon }) => (
+          {tools.map(({ id, name, icon, hint }) => (
             <button
               key={id}
               className="launcher-item"
@@ -52,7 +48,11 @@ export default function StudioToolLauncher({
               }}
             >
               <i className={icon} aria-hidden />
-              <span className="tool-name">{name}</span>
+              <span>
+                <span className="tool-name">{name}</span>
+                <small>{hint}</small>
+              </span>
+              {statusOf(id) && <span className="launcher-status">{statusOf(id)}</span>}
             </button>
           ))}
         </div>

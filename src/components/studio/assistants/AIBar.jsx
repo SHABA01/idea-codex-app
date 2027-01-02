@@ -4,7 +4,7 @@ import { voiceSupported } from "../../../hooks/useVoiceTyping";
 import { useKeptState } from "../../../hooks/useKeptState";
 import "../../../styles/AIBar.css";
 
-export default function AIBar({ onSend, onStop, isGenerating, placeholder, action }) {
+export default function AIBar({ onSend, onStop, isGenerating, placeholder, action, formCount }) {
   const [value, setValue] = useKeptState("message", "");
   const [isMultiline, setIsMultiline] = useState(false);
 
@@ -116,7 +116,8 @@ export default function AIBar({ onSend, onStop, isGenerating, placeholder, actio
 
       <div className="ai-bar-meta">
         <span>
-          Your messages go to an AI run by Cloudflare. It can be wrong.
+          Your messages {formCount > 0 && (formCount === 1 ? "and your saved form " : `and your ${formCount} saved forms `)}
+          go to an AI run by Cloudflare. It can be wrong.
           {voiceSupported && " Voice typing uses your browser’s speech service."}
         </span>
       </div>

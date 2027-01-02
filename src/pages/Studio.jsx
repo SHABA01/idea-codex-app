@@ -1,7 +1,8 @@
-import React, { useState } from "react";
+import React, { useCallback, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useStudioProjects } from "../hooks/useStudioProjects";
-import { useStudioTool } from "../hooks/useStudioTool";
+import { useForms } from "../hooks/useForms";
+import { useSortIntoForms } from "../hooks/useSortIntoForms";
 
 import StudioLayout from "../components/studio/layout/StudioLayout";
 import StudioTopbar from "../components/studio/layout/StudioTopbar";
@@ -9,7 +10,8 @@ import StudioToolLauncher from "../components/studio/layout/StudioToolLauncher";
 import ToolFlyout from "../components/studio/layout/ToolFlyout";
 import FlyoutFooter from "../components/studio/layout/FlyoutFooter";
 import StudioCanvas from "../components/studio/canvas/StudioCanvas";
-import ToolRenderer from "../components/studio/tools/ToolRenderer";
+import FormFields from "../components/studio/FormFields";
+import ExportTool from "../components/studio/export/ExportTool";
 import AIBar from "../components/studio/assistants/AIBar";
 import ApplicationForm from "../components/check/ApplicationForm";
 import TesterCodeForm from "../components/TesterCodeForm";
@@ -17,10 +19,11 @@ import { useApplicationCheck } from "../hooks/useApplicationCheck";
 import { useThinkingChat } from "../hooks/useThinkingChat";
 import { useTesterCode } from "../utils/api";
 import { findMode, modes } from "../modes/modeConfig";
-import toolRegistry from "../components/studio/tools/ToolRegistry";
+import { tools } from "../components/studio/toolList";
+import { findForm } from "../../shared/forms";
 
 export default function Studio() {
-  const { project, isSaved, addBlock, updateBlock, clearChat, rename } = useStudioProjects();
+  const { project, isSaved, addBlock, updateBlock, saveBlock, removeBlock, clearChat, rename } = useStudioProjects();
   const [searchParams, setSearchParams] = useSearchParams();
   const mode = findMode(searchParams.get("mode")) || modes[0];
   const modeId = mode.id;
@@ -45,15 +48,31 @@ export default function Studio() {
     onBadCode
   });
 
-  // Tool results show in every mode; each mode has its own chat
+  // Forms show in every mode; each mode has its own chat
   const visibleBlocks = project.blocks.filter(
     (b) => b.role === "tool" || b.modeId === modeId
   );
 
-  const tool = useStudioTool({
-    toolRegistry,
-    onInsertBlock: addBlock
+  const [isLauncherOpen, setIsLauncherOpen] = useState(false);
+  const closeLauncher = useCallback(() => setIsLauncherOpen(false), []);
+  const forms = useForms({ blocks: project.blocks, saveBlock });
+  const sorter = useSortIntoForms({
+    blocks: project.blocks,
+    code,
+    onBadCode,
+    suggest: (answers) => {
+      setIsFormOpen(false);
+      forms.suggest(answers);
+    }
   });
+  const openTool = tools.find((tool) => tool.id === forms.openId);
+  const openForm = findForm(forms.openId);
+  const othersToCheck = Object.keys(forms.toCheck).filter((id) => id !== forms.openId);
+
+  const showTool = (id) => {
+    setIsFormOpen(false);
+    forms.open(id);
+  };
 
   const showForm = Boolean(mode.funder && code && isFormOpen);
 
@@ -64,7 +83,7 @@ export default function Studio() {
 
   return (
     <StudioLayout
-      flyoutOpen={showForm || !!tool.activeTool}
+      flyoutOpen={showForm || !!openTool}
       topbar={
         <StudioTopbar
           projectName={project.name}
@@ -82,20 +101,30 @@ export default function Studio() {
             stopAll();
             clearChat(modeId);
           }}
-          onOpenTools={tool.openLauncher}
+          onOpenTools={() => setIsLauncherOpen(true)}
         />
       }
       launcher={
         <StudioToolLauncher
-          isOpen={tool.isLauncherOpen}
-          onClose={tool.closeLauncher}
-          onSelectTool={(id) => {
-            setIsFormOpen(false);
-            tool.openTool(id);
-          }}
+          isOpen={isLauncherOpen}
+          onClose={closeLauncher}
+          onSelectTool={showTool}
+          statusOf={(id) => (forms.isUnsaved(id) ? "Not saved yet" : forms.isSaved(id) ? "Saved" : "")}
         />
       }
-      canvas={<StudioCanvas key={modeId} blocks={visibleBlocks} mode={mode} isTyping={chat.isGenerating || application.isChecking} />}
+      canvas={
+        <StudioCanvas
+          key={modeId}
+          blocks={visibleBlocks}
+          mode={mode}
+          isTyping={chat.isGenerating || application.isChecking}
+          canAsk={Boolean(code)}
+          onChallenge={(block) => chat.send(modeId, `Challenge what I wrote in my ${block.title} form.`, { about: block.tool })}
+          onEdit={showTool}
+          onRemove={removeBlock}
+          sorter={sorter}
+        />
+      }
       flyout={
         showForm ? (
           <ToolFlyout
@@ -113,26 +142,50 @@ export default function Studio() {
               funder={mode.funder}
             />
           </ToolFlyout>
-        ) : tool.activeTool && (
+        ) : openTool && (
           <ToolFlyout
-            tool={tool.activeTool}
-            onClose={tool.closeTool}
+            key={openTool.id}
+            tool={openTool}
+            onClose={forms.close}
             footer={
-              tool.activeTool.insertable !== false && (
+              openForm && (
                 <FlyoutFooter
-                  status={tool.status}
-                  hint={tool.hint}
-                  onInsert={tool.insert}
+                  isSaved={forms.isSaved(openForm.id)}
+                  isUnsaved={forms.isUnsaved(openForm.id)}
+                  canSave={forms.canSave(openForm.id)}
+                  onSave={() => forms.save(openForm.id)}
+                  onUndo={() => forms.undo(openForm.id)}
                 />
               )
             }
           >
-            <ToolRenderer
-              tool={tool.activeTool}
-              project={project}
-              onUpdateDraft={tool.updateDraft}
-              onReadyChange={tool.setReady}
-            />
+            {openForm ? (
+              <>
+                {forms.toCheck[openForm.id] && (
+                  <p className="form-check-note" role="status">
+                    Your own words from the chat are in the marked answers. Check them, then save.
+                  </p>
+                )}
+                {othersToCheck.length > 0 && (
+                  <p className="form-check-note">
+                    Also waiting for you to check:{" "}
+                    {othersToCheck.map((id) => (
+                      <button key={id} type="button" onClick={() => showTool(id)}>
+                        {findForm(id).name}
+                      </button>
+                    ))}
+                  </p>
+                )}
+                <FormFields
+                  form={openForm}
+                  data={forms.dataOf(openForm.id)}
+                  toCheck={forms.toCheck[openForm.id]}
+                  onChange={(field, value) => forms.change(openForm.id, field, value)}
+                />
+              </>
+            ) : (
+              <ExportTool project={project} />
+            )}
           </ToolFlyout>
         )
       }
@@ -140,6 +193,7 @@ export default function Studio() {
         code ? (
           <AIBar
             isGenerating={chat.isGenerating}
+            formCount={project.blocks.filter((b) => b.role === "tool").length}
             placeholder={mode.funder && "Answer a question, or ask about your report…"}
             action={
               mode.funder && !showForm && (
@@ -147,7 +201,7 @@ export default function Studio() {
                   type="button"
                   className="judge-action"
                   onClick={() => {
-                    tool.closeTool();
+                    forms.close();
                     setIsFormOpen(true);
                   }}
                 >

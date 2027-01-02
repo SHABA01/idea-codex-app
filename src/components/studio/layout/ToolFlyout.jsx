@@ -15,7 +15,6 @@ export default function ToolFlyout({
       <FlyoutHeader
         icon={tool.icon}
         title={tool.name}
-        runtimeStatus={tool.runtimeStatus}
         onClose={onClose}
       />
 
