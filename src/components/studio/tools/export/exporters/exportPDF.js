@@ -6,7 +6,7 @@ export function exportToPDF(project) {
   const html = `
     <html>
       <head>
-        <title>${project.name || "IdeaCodex Export"}</title>
+        <title>${escapeHtml(project.name || "IdeaCodex Export")}</title>
         <style>
           body { font-family: Arial, sans-serif; padding: 40px; }
           h1 { border-bottom: 2px solid #ccc; }
@@ -15,7 +15,7 @@ export function exportToPDF(project) {
         </style>
       </head>
       <body>
-        <h1>${project.name || "IdeaCodex Project"}</h1>
+        <h1>${escapeHtml(project.name || "IdeaCodex Project")}</h1>
         ${project.blocks
           .map(
             (b) => `

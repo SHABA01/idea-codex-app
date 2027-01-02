@@ -20,7 +20,7 @@ import { findMode, modes } from "../modes/modeConfig";
 import toolRegistry from "../components/studio/tools/ToolRegistry";
 
 export default function Studio() {
-  const { project, isSaved, addBlock, updateBlock, clearChat } = useStudioProjects();
+  const { project, isSaved, addBlock, updateBlock, clearChat, rename } = useStudioProjects();
   const [searchParams, setSearchParams] = useSearchParams();
   const mode = findMode(searchParams.get("mode")) || modes[0];
   const modeId = mode.id;
@@ -68,6 +68,7 @@ export default function Studio() {
       topbar={
         <StudioTopbar
           projectName={project.name}
+          onRename={rename}
           isSaved={isSaved}
           lastUpdated={project.lastUpdated}
           modeId={modeId}

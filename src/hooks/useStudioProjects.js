@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
 const STORAGE_KEY = "ideacodex-app-project";
+export const UNTITLED = "Untitled Project";
 
 /**
  * One project, kept in this browser.
@@ -10,11 +11,11 @@ const STORAGE_KEY = "ideacodex-app-project";
 function loadProject() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    if (Array.isArray(saved?.blocks)) return saved;
+    if (Array.isArray(saved?.blocks)) return { ...saved, name: saved.name || UNTITLED };
   } catch {
     // Nothing saved, or it can't be read: start fresh
   }
-  return { id: "default", name: "Untitled Project", blocks: [], lastUpdated: null };
+  return { id: "default", name: UNTITLED, blocks: [], lastUpdated: null };
 }
 
 export function useStudioProjects() {
@@ -42,5 +43,8 @@ export function useStudioProjects() {
   const clearChat = (modeId) =>
     setBlocks((blocks) => blocks.filter((b) => b.modeId !== modeId));
 
-  return { project, isSaved, addBlock, updateBlock, clearChat };
+  const rename = (name) =>
+    setProject((p) => ({ ...p, name: name.trim() || UNTITLED, lastUpdated: Date.now() }));
+
+  return { project, isSaved, addBlock, updateBlock, clearChat, rename };
 }

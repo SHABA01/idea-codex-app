@@ -15,21 +15,44 @@
   display: flex;
   align-items: center;
   gap: 12px;
+  min-width: 0;
 }
 
-.meta-left h2 {
+.project-title {
+  display: flex;
+  max-width: 340px;
   margin: 0;
+  min-width: 0;
   font-size: 1.1rem;
 }
 
-.project-status {
-  font-size: 0.75rem;
-  padding: 3px 6px;
+/* Looks like a heading until it is pointed at or edited */
+.project-title input {
+  field-sizing: content; /* as wide as the name; the size attribute does this elsewhere */
+  min-width: 4ch;
+  max-width: 100%;
+  padding: 4px 8px;
+  border: 1px solid transparent;
   border-radius: 6px;
-  background: rgb(var(--tint) / 0.08);
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  text-overflow: ellipsis;
+}
+
+.project-title input:hover {
+  border-color: var(--card-border);
+  background: rgb(var(--tint) / 0.06);
+}
+
+.project-title input:focus {
+  border-color: var(--accent-gold);
+  background: var(--bg-primary);
+  outline: 1px solid var(--accent-gold);
 }
 
 .last-saved {
+  white-space: nowrap;
   font-size: 0.75rem;
   color: var(--text-secondary);
 }

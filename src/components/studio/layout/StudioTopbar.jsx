@@ -1,5 +1,6 @@
 import React from "react";
 import { judges, modes } from "../../../modes/modeConfig";
+import ProjectTitle from "./ProjectTitle";
 import "../../../styles/StudioTopbar.css";
 
 /**
@@ -10,7 +11,7 @@ import "../../../styles/StudioTopbar.css";
  */
 export default function StudioTopbar({
   projectName,
-  status,
+  onRename,
   isSaved,
   lastUpdated,
   modeId,
@@ -31,8 +32,7 @@ export default function StudioTopbar({
   return (
     <div className="studio-project-meta">
       <div className="meta-left">
-        <h2>{projectName || "Untitled Project"}</h2>
-        <span className="project-status">{status || "Draft"}</span>
+        <ProjectTitle name={projectName} onRename={onRename} />
         <span className="last-saved">{saveText}</span>
       </div>
 
