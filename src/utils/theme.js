@@ -35,8 +35,7 @@ function apply() {
   listeners.forEach((listener) => listener());
 }
 
-/** `from` is the button that was pressed: the animation starts there. */
-export function setTheme(next, from) {
+export function setTheme(next) {
   const before = shown();
   choice = next;
   try {
@@ -45,7 +44,7 @@ export function setTheme(next, from) {
     // Storage is off: the theme lasts until the page closes
   }
   if (shown() === before) apply();
-  else animateThemeChange(apply, from);
+  else animateThemeChange(apply);
 }
 
 deviceIsDark.addEventListener("change", () => choice === "system" && apply());

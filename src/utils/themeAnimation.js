@@ -1,80 +1,89 @@
 import { flushSync } from "react-dom";
+import { readBackgrounds } from "./backgroundDots";
 import "../styles/ThemeAnimation.css";
 
-const DURATION = 1100;
-const STEPS = 44;
+const DURATION = 1000;
+const STEPS = 30;
 const GOLD = "#FFD52D";
+const OUTLINE = 2.5;
+const GAP = 200; // space between start points where a page has no dots
 
-const part = (t, from, to) => Math.min(1, Math.max(0, (t - from) / (to - from)));
-const ease = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
+const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2);
 const circle = (x, y, r) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
+const inside = (box, x, y) => x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
 
-/** Dots spread over the screen, each lighting up later the further it is from the button. */
-function makeDots(width, height, origin) {
-  const diagonal = Math.hypot(width, height);
-  const columns = width > height ? 7 : 4;
-  const rows = width > height ? 5 : 7;
-  return Array.from({ length: columns * rows }, (_, i) => {
-    const x = ((i % columns) + 0.2 + Math.random() * 0.6) * (width / columns);
-    const y = (Math.floor(i / columns) + 0.2 + Math.random() * 0.6) * (height / rows);
-    return { x, y, start: (Math.hypot(x - origin.x, y - origin.y) / diagonal) * 0.55 };
-  });
+/** Every dot on the screen now. Parts of a page without dots get unseen start points. */
+function startPoints(width, height) {
+  const screen = { left: 0, top: 0, right: width, bottom: height };
+  const backgrounds = readBackgrounds();
+  const points = backgrounds.flatMap(({ dots }) => dots).filter((dot) => inside(screen, dot.x, dot.y));
+  for (let left = 0; left < width; left += GAP) {
+    for (let top = 0; top < height; top += GAP) {
+      const x = left + GAP * (0.2 + Math.random() * 0.6);
+      const y = top + GAP * (0.2 + Math.random() * 0.6);
+      if (!backgrounds.some(({ box }) => inside(box, x, y))) points.push({ x, y, vx: 0, vy: 0 });
+    }
+  }
+  return points.length ? points : [{ x: width / 2, y: height / 2, vx: 0, vy: 0 }];
 }
 
-/** The lines and dots drawn over the page while the new theme spreads. */
-function drawNetwork(canvas, dots, width, height) {
+/** How far the circles must grow to cover the whole screen, with room for the dots to drift. */
+function fullRadius(points, width, height) {
+  let radius = 0;
+  for (let x = 0; x <= width + 20; x += 20) {
+    for (let y = 0; y <= height + 20; y += 20) {
+      radius = Math.max(radius, Math.min(...points.map((p) => Math.hypot(p.x - x, p.y - y))));
+    }
+  }
+  return radius + 40;
+}
+
+/** Each circle at a moment from 0 to 1, still centred on its drifting dot. */
+const circlesAt = (points, full, t) => {
+  const seconds = (t * DURATION) / 1000;
+  return points.map((p) => [p.x + p.vx * seconds, p.y + p.vy * seconds, full * ease(t)]);
+};
+
+/** A thin line around the joined circles, in step with the animation that cuts the page. */
+function drawOutline(canvas, animation, points, full) {
   const ctx = canvas.getContext("2d");
-  const reach = Math.hypot(width, height) * 0.22;
-  const begun = performance.now();
+  const density = canvas.width / window.innerWidth;
+  ctx.scale(density, density);
+  ctx.fillStyle = GOLD;
 
-  const frame = (now) => {
-    const t = (now - begun) / DURATION;
-    ctx.clearRect(0, 0, width, height);
+  const fill = (circles, extra, mode) => {
+    ctx.globalCompositeOperation = mode;
+    ctx.beginPath();
+    for (const [x, y, r] of circles) {
+      ctx.moveTo(x + r + extra, y);
+      ctx.arc(x, y, r + extra, 0, Math.PI * 2);
+    }
+    ctx.fill();
+  };
+  const frame = () => {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const t = (animation.currentTime ?? DURATION) / DURATION;
     if (t >= 1 || !canvas.isConnected) return;
-    const fade = 1 - part(t, 0.7, 1);
-    const light = (dot) => part(t, dot.start - 0.12, dot.start + 0.05);
-
-    ctx.strokeStyle = ctx.fillStyle = GOLD;
-    ctx.lineWidth = 1.5;
-    dots.forEach((a, i) => {
-      if (!light(a)) return;
-      for (const b of dots.slice(i + 1)) {
-        if (Math.hypot(a.x - b.x, a.y - b.y) > reach) continue;
-        ctx.globalAlpha = Math.min(light(a), light(b)) * fade;
-        ctx.beginPath();
-        ctx.moveTo(a.x, a.y);
-        ctx.lineTo(b.x, b.y);
-        ctx.stroke();
-      }
-      ctx.globalAlpha = light(a) * fade;
-      ctx.beginPath();
-      ctx.arc(a.x, a.y, 4, 0, Math.PI * 2);
-      ctx.fill();
-    });
+    const circles = circlesAt(points, full, t);
+    fill(circles, OUTLINE, "source-over");
+    fill(circles, 0, "destination-out");
     requestAnimationFrame(frame);
   };
-  requestAnimationFrame(frame);
+  frame();
 }
 
 /**
- * Changes the theme with `apply`, and carries the new colours across the screen
- * from dot to dot. Without support, or when the person has turned motion off,
- * the change is instant.
+ * Changes the theme with `apply`. The new colours spread in a circle from every
+ * background dot at once, until the circles join and fill the screen. Without
+ * support, or when the person has turned motion off, the change is instant.
  */
-export function animateThemeChange(apply, from) {
+export function animateThemeChange(apply) {
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (calm || !document.startViewTransition) return apply();
 
   const root = document.documentElement;
-  const width = window.innerWidth;
-  const height = window.innerHeight;
-  const box = from?.getBoundingClientRect();
-  const origin = box ? { x: box.x + box.width / 2, y: box.y + box.height / 2 } : { x: width / 2, y: 0 };
-  const dots = makeDots(width, height, origin);
   const canvas = document.createElement("canvas");
-  canvas.className = "theme-network";
-  canvas.width = width;
-  canvas.height = height;
+  canvas.className = "theme-outline";
 
   root.classList.add("theme-changing");
   const change = document.startViewTransition(() => {
@@ -84,21 +93,26 @@ export function animateThemeChange(apply, from) {
 
   change.ready
     .then(() => {
-      drawNetwork(canvas, dots, width, height);
-      const full = Math.hypot(width, height);
+      const { innerWidth: width, innerHeight: height } = window;
+      const density = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = width * density;
+      canvas.height = height * density;
+      const points = startPoints(width, height);
+      const full = fullRadius(points, width, height);
       const shapes = Array.from({ length: STEPS + 1 }, (_, step) => {
-        const t = step / STEPS;
-        const spread = dots
-          .map((dot) => circle(dot.x, dot.y, ease(part(t, dot.start, dot.start + 0.45)) * full * 0.34))
-          .join("");
-        return `path("${spread}${circle(origin.x, origin.y, ease(part(t, 0, 0.6)) * full * 0.22)}")`;
+        const circles = circlesAt(points, full, step / STEPS);
+        return `path("${circles.map((c) => circle(...c)).join("")}")`;
       });
-      root.animate({ clipPath: shapes }, { duration: DURATION, pseudoElement: "::view-transition-new(root)" });
+      const animation = root.animate(
+        { clipPath: shapes },
+        { duration: DURATION, pseudoElement: "::view-transition-new(root)" }
+      );
+      drawOutline(canvas, animation, points, full);
     })
     .catch(() => {}); // skipped, for example when the tab is hidden: the theme still changed
 
   change.finished.finally(() => {
     canvas.remove();
-    if (!document.querySelector(".theme-network")) root.classList.remove("theme-changing");
+    if (!document.querySelector(".theme-outline")) root.classList.remove("theme-changing");
   });
 }

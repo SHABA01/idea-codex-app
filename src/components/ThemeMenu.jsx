@@ -59,7 +59,7 @@ export default function ThemeMenu() {
               aria-checked={theme.id === choice}
               onClick={() => {
                 close();
-                setTheme(theme.id, buttonRef.current);
+                setTheme(theme.id);
               }}
             >
               <theme.Icon size={18} aria-hidden />
