@@ -10,6 +10,7 @@ const NEAR_BOTTOM_PX = 80;
 
 export default function StudioCanvas({ blocks = [], isTyping = false, mode, canAsk, onChallenge, onEdit, onRemove, sorter }) {
   const isEmpty = blocks.length === 0;
+  const lastSavedAt = blocks.at(-1)?.createdAt;
 
   const timelineRef = useRef(null);
   const bottomRef = useRef(null);
@@ -91,7 +92,7 @@ export default function StudioCanvas({ blocks = [], isTyping = false, mode, canA
       else bottomRef.current?.scrollIntoView({ behavior: "smooth" });
       forceRecomputeScrollState(); // 🔑
     });
-  }, [blocks.length, isTyping, blocks.at(-1)?.createdAt]); // a form saved again keeps the same length
+  }, [blocks.length, isTyping, lastSavedAt]); // a form saved again keeps the same length
 
   /* =========================
      Follow an answer while it is being written

@@ -31,6 +31,7 @@
 
 .form-field textarea,
 .form-field select {
+  box-sizing: border-box;
   width: 100%;
   min-height: 42px;
   margin: 0;

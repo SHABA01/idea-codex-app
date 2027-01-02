@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useCallback, useState, useRef, useEffect } from "react";
 import VoiceButton from "../../VoiceButton";
 import { voiceSupported } from "../../../hooks/useVoiceTyping";
 import { useKeptState } from "../../../hooks/useKeptState";
@@ -14,8 +14,8 @@ export default function AIBar({ onSend, onStop, isGenerating, placeholder, actio
 
   const lastHeightRef = useRef(0);
 
-  /* Auto-grow textarea */
-  useEffect(() => {
+  /* Auto-grow textarea, and measure again when its width changes: a narrow box wraps more */
+  const fitHeight = useCallback(() => {
     const textarea = textareaRef.current;
     const composer = composerRef.current;
     if (!textarea || !composer) return;
@@ -26,17 +26,25 @@ export default function AIBar({ onSend, onStop, isGenerating, placeholder, actio
     textarea.style.height = "auto";
     const newHeight = Math.min(textarea.scrollHeight, MAX_HEIGHT);
     textarea.style.height = `${newHeight}px`;
-
-    textarea.style.overflowY =
-      textarea.scrollHeight > MAX_HEIGHT ? "auto" : "hidden";
+    textarea.style.overflowY = textarea.scrollHeight > MAX_HEIGHT ? "auto" : "hidden";
 
     const multiline = newHeight > 52;
     setIsMultiline(multiline);
+    composer.style.minHeight = multiline ? `${newHeight + 24}px` : `${BASE_HEIGHT}px`;
+  }, []);
 
-    composer.style.minHeight = multiline
-      ? `${newHeight + 24}px`
-      : `${BASE_HEIGHT}px`;
-  }, [value]);
+  useEffect(fitHeight, [fitHeight, value]);
+
+  useEffect(() => {
+    let width = 0;
+    const observer = new ResizeObserver(([entry]) => {
+      if (Math.abs(entry.contentRect.width - width) < 1) return;
+      width = entry.contentRect.width;
+      fitHeight();
+    });
+    observer.observe(barRef.current);
+    return () => observer.disconnect();
+  }, [fitHeight]);
 
   /* Measure FINAL ai-bar height (loop-safe) */
   useEffect(() => {

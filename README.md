@@ -5,6 +5,12 @@ IdeaCodex is an AI-powered idea hub for visionaries, entrepreneurs, and creators
 
 `api/usage.js` counts what people use (visits, chats, application checks, tools and exports) in one Postgres table, `ideacodex.usage`, which `server/db.js` creates by itself. It saves the name of the mode or tool and practice scores, never what anyone writes. Each browser has a random number, so the dashboard shows that browser's history only. Whoever enters `OWNER_CODE` as their tester code also sees everyone's totals. Without `DATABASE_URL` nothing is counted, and the dashboard says it is not switched on.
 
+## Modes and forms
+
+- `shared/modes.js` has the 6 thinking modes. Ids of the older 13 modes still work and open the mode that took their place. The instructions for the AI are in `server/modes.js`.
+- `shared/forms.js` has the 7 forms (the eighth tool is Export). Each form has one saved version, which every mode reads. Answers from the older 20 tools are moved into these forms the first time a project opens, and the project as it was stays in this browser under `ideacodex-app-project-before-forms`.
+- "Put in a form" sends one chat message to `api/sort.js`. Only exact quotes from that message are kept, and nothing is saved until the person presses "Save form".
+
 ## Updates and unsaved text
 
 Each update renames the files. `src/utils/loadPage.js` fetches every page in the background, so an open app keeps working, and reloads once only if a page can no longer be loaded. What people type is kept in the tab by `useKeptState`, so a reload does not lose it.

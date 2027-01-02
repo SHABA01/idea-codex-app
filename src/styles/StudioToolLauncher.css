@@ -117,6 +117,7 @@
 }
 
 .launcher-item i {
+  flex-shrink: 0;
   width: 20px;
   text-align: center;
 }
