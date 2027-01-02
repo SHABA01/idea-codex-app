@@ -18,9 +18,10 @@ import TesterCodeForm from "../components/TesterCodeForm";
 import { useApplicationCheck } from "../hooks/useApplicationCheck";
 import { useThinkingChat } from "../hooks/useThinkingChat";
 import { useTesterCode } from "../utils/api";
-import { findMode, modes } from "../modes/modeConfig";
+import { findMode, judges, modes } from "../modes/modeConfig";
 import { tools } from "../components/studio/toolList";
 import { findForm } from "../../shared/forms";
+import { findingsFor } from "../../shared/findings";
 
 export default function Studio() {
   const { project, isSaved, addBlock, updateBlock, saveBlock, removeBlock, clearChat, rename } = useStudioProjects();
@@ -39,8 +40,11 @@ export default function Studio() {
 
   const application = useApplicationCheck({ blocks: project.blocks, addBlock, code, onBadCode });
 
+  const findings = findingsFor(modeId, [...modes, ...judges], project.blocks);
+
   const chat = useThinkingChat({
     blocks: project.blocks,
+    findings,
     addBlock,
     updateBlock,
     application: mode.funder ? application.draft : "",
@@ -140,6 +144,7 @@ export default function Studio() {
               isChecking={application.isChecking}
               error={application.error}
               funder={mode.funder}
+              hasForms={project.blocks.some((b) => b.role === "tool")}
             />
           </ToolFlyout>
         ) : openTool && (
@@ -194,6 +199,7 @@ export default function Studio() {
           <AIBar
             isGenerating={chat.isGenerating}
             formCount={project.blocks.filter((b) => b.role === "tool").length}
+            findings={findings}
             placeholder={mode.funder && "Answer a question, or ask about your report…"}
             action={
               mode.funder && !showForm && (

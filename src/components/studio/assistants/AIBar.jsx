@@ -4,7 +4,7 @@ import { voiceSupported } from "../../../hooks/useVoiceTyping";
 import { useKeptState } from "../../../hooks/useKeptState";
 import "../../../styles/AIBar.css";
 
-export default function AIBar({ onSend, onStop, isGenerating, placeholder, action, formCount }) {
+export default function AIBar({ onSend, onStop, isGenerating, placeholder, action, formCount, findings = [] }) {
   const [value, setValue] = useKeptState("message", "");
   const [isMultiline, setIsMultiline] = useState(false);
 
@@ -33,7 +33,7 @@ export default function AIBar({ onSend, onStop, isGenerating, placeholder, actio
     composer.style.minHeight = multiline ? `${newHeight + 24}px` : `${BASE_HEIGHT}px`;
   }, []);
 
-  useEffect(fitHeight, [fitHeight, value]);
+  useEffect(fitHeight, [fitHeight, value, placeholder]);
 
   useEffect(() => {
     let width = 0;
@@ -68,6 +68,12 @@ export default function AIBar({ onSend, onStop, isGenerating, placeholder, actio
     observer.observe(bar);
     return () => observer.disconnect();
   }, []);
+
+  const shared = [
+    "Your messages",
+    formCount > 0 && (formCount === 1 ? "your saved form" : `your ${formCount} saved forms`),
+    findings.length > 0 && "the findings from other modes"
+  ].filter(Boolean);
 
   const send = () => {
     if (!value.trim() || isGenerating) return;
@@ -123,9 +129,23 @@ export default function AIBar({ onSend, onStop, isGenerating, placeholder, actio
       </div>
 
       <div className="ai-bar-meta">
+        {findings.length > 0 && (
+          <details className="ai-bar-findings">
+            <summary>
+              {findings.length === 1 ? "1 finding" : `${findings.length} findings`} from other modes
+            </summary>
+            <ul>
+              {findings.map((f) => (
+                <li key={f.id}>
+                  <strong>{f.label}</strong> {f.text}
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
         <span>
-          Your messages {formCount > 0 && (formCount === 1 ? "and your saved form " : `and your ${formCount} saved forms `)}
-          go to an AI run by Cloudflare. It can be wrong.
+          {shared.length > 1 ? `${shared.slice(0, -1).join(", ")} and ${shared.at(-1)}` : shared[0]} go to an AI run by
+          Cloudflare. It can be wrong.
           {voiceSupported && " Voice typing uses your browser’s speech service."}
         </span>
       </div>

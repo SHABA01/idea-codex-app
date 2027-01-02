@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { reportText } from "../components/check/reportText";
 import { postToAI } from "../utils/api";
+import { formNotes } from "../utils/formNotes";
 
 const DRAFT_KEY = "ideacodex-check-draft";
 
@@ -40,7 +41,7 @@ export function useApplicationCheck({ blocks, addBlock, code, onBadCode }) {
     setIsChecking(true);
 
     try {
-      const response = await postToAI("check", { application: draft }, { code, signal: controller.signal });
+      const response = await postToAI("check", { application: draft, notes: formNotes(blocks) }, { code, signal: controller.signal });
       const report = await response.json();
       const previous = blocks.findLast((b) => b.role === "report" && b.modeId === modeId);
       const id = crypto.randomUUID();

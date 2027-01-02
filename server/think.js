@@ -35,7 +35,7 @@ export async function handleThink(request) {
     if (!system) throw new UserError(400, "bad_request", "Unknown thinking mode.");
 
     const messages = readMessages(body.messages);
-    const background = ["notes", "application"]
+    const background = ["notes", "findings", "application"]
       .filter((name) => typeof body[name] === "string" && body[name].trim())
       .map((name) => `<${name}>\n${body[name].trim()}\n</${name}>\n\n`)
       .join("");
@@ -44,7 +44,7 @@ export async function handleThink(request) {
       throw new UserError(400, "too_long", "This conversation is too long. Clear this mode's chat and start again.");
     }
     messages[0] = { role: "user", content: background + messages[0].content };
-    messages.at(-1).content += modeReminder(body.mode);
+    messages.at(-1).content += modeReminder(body.mode, background.includes("<findings>"));
 
     // Stops the AI, and its cost, when the reader presses stop or leaves
     const stop = new AbortController();

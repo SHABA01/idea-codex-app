@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { postToAI } from "../utils/api";
+import { formNotes } from "../utils/formNotes";
 
 /** Sends a message in one thinking mode and writes the answer as it arrives. */
-export function useThinkingChat({ blocks, addBlock, updateBlock, application, code, onBadCode }) {
+export function useThinkingChat({ blocks, findings, addBlock, updateBlock, application, code, onBadCode }) {
   const [isGenerating, setIsGenerating] = useState(false);
   const abortRef = useRef(null);
 
@@ -16,10 +17,6 @@ export function useThinkingChat({ blocks, addBlock, updateBlock, application, co
     const history = blocks
       .filter((b) => b.modeId === modeId && !b.isError)
       .map((b) => ({ role: b.role === "user" ? "user" : "assistant", content: b.content }));
-    const notes = blocks
-      .filter((b) => b.role === "tool")
-      .map((b) => `# ${b.title}\n\n${b.content}`)
-      .join("\n\n");
 
     const id = crypto.randomUUID();
     const answerId = `${id}-ai`;
@@ -40,7 +37,13 @@ export function useThinkingChat({ blocks, addBlock, updateBlock, application, co
     try {
       const response = await postToAI(
         "think",
-        { mode: modeId, notes, application, messages: [...history, { role: "user", content: text }] },
+        {
+          mode: modeId,
+          notes: formNotes(blocks),
+          findings: findings.map((f) => `${f.label}: ${f.text}`).join("\n"),
+          application,
+          messages: [...history, { role: "user", content: text }]
+        },
         { code, signal: controller.signal }
       );
       const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();

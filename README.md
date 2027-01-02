@@ -10,6 +10,8 @@ IdeaCodex is an AI-powered idea hub for visionaries, entrepreneurs, and creators
 - `shared/modes.js` has the 6 thinking modes. Ids of the older 13 modes still work and open the mode that took their place. The instructions for the AI are in `server/modes.js`.
 - `shared/forms.js` has the 7 forms (the eighth tool is Export). Each form has one saved version, which every mode reads. Answers from the older 20 tools are moved into these forms the first time a project opens, and the project as it was stays in this browser under `ideacodex-app-project-before-forms`.
 - "Put in a form" sends one chat message to `api/sort.js`. Only exact quotes from that message are kept, and nothing is saved until the person presses "Save form".
+- Each mode can read one short finding from every other mode. `shared/findings.js` takes it from the newest answer in that mode, so nothing extra is saved and no extra AI call is made. Clearing a mode's chat removes its finding.
+- When forms are saved, the Grant Reviewer also compares the application with them (`server/compare.js`). This is a separate AI call, so the forms cannot change the score, and only real quotes from both texts are shown.
 
 ## Updates and unsaved text
 

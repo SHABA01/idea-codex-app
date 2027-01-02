@@ -1,5 +1,6 @@
 import { fieldsOf, forms } from "../shared/forms.js";
 import { askForJson, assertAccess, errorResponse, readJson, UserError } from "./ai.js";
+import { ownWords, plain } from "./words.js";
 
 const MAX_CHARS = 8000;
 
@@ -47,15 +48,6 @@ const SCHEMA = {
   additionalProperties: false
 };
 
-const plain = (text) => text.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, " ").trim();
-
-/** The person's own words for a quote, or nothing if they did not say it. */
-function ownWords(quote, message) {
-  const wanted = plain(quote).replace(/^["']+|["'.,;:]+$/g, "");
-  const at = wanted.length > 1 ? message.toLowerCase().indexOf(wanted.toLowerCase()) : -1;
-  return at < 0 ? "" : message.slice(at, at + wanted.length);
-}
-
 /** Suggests where the words of one chat message belong in the forms. The person checks it before saving. */
 export async function handleSort(request) {
   try {
@@ -79,7 +71,7 @@ export async function handleSort(request) {
 
     const seen = new Set();
     const answers = answer.answers.flatMap(({ place, quote }) => {
-      const value = places.has(place) && typeof quote === "string" && ownWords(quote, words);
+      const value = places.has(place) && ownWords(quote, words);
       if (!value || seen.has(place + value)) return [];
       seen.add(place + value);
       return [{ place, value: value[0].toUpperCase() + value.slice(1) }];

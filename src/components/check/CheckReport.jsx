@@ -5,7 +5,7 @@ import "../../styles/CheckReport.css";
 
 export default function CheckReport({ report, previousScore, funder }) {
   const [copyText, setCopyText] = useState("Copy report");
-  const { overall, verdict, strength, criteria, checklist, weakPoints, questions } = report;
+  const { overall, verdict, strength, criteria, checklist, weakPoints, questions, contradictions } = report;
   const answered = checklist?.groups.flatMap((group) => group.questions) ?? [];
   const change = previousScore == null ? null : overall - previousScore;
 
@@ -106,6 +106,27 @@ export default function CheckReport({ report, previousScore, funder }) {
           </li>
         ))}
       </ol>
+
+      {contradictions !== undefined && (
+        <>
+          <h2>Where your application and your forms disagree</h2>
+          {contradictions === null && <p>The comparison did not work this time. Check again to retry it.</p>}
+          {contradictions?.length === 0 && <p>No contradictions found. Read both yourself as well, because the AI can miss one.</p>}
+          {contradictions?.length > 0 && (
+            <ol className="report-list">
+              {contradictions.map((c, i) => (
+                <li key={i}>
+                  <strong>{c.question}</strong>
+                  <p>Your application:</p>
+                  <blockquote>{c.applicationQuote}</blockquote>
+                  <p>Your {c.form} form:</p>
+                  <blockquote>{c.formQuote}</blockquote>
+                </li>
+              ))}
+            </ol>
+          )}
+        </>
+      )}
 
       <h2>Questions a judge could ask</h2>
       <p className="report-small">

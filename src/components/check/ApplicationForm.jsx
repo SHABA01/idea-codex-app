@@ -4,7 +4,7 @@ import { MAX_CHARS, MIN_CHARS } from "../../../checker/index.js";
 import CriteriaNote from "./CriteriaNote";
 import "../../styles/ApplicationForm.css";
 
-export default function ApplicationForm({ value, onChange, onCheck, isChecking, error, funder }) {
+export default function ApplicationForm({ value, onChange, onCheck, isChecking, error, funder, hasForms }) {
   const length = value.trim().length;
   const problem =
     length < MIN_CHARS
@@ -47,7 +47,7 @@ export default function ApplicationForm({ value, onChange, onCheck, isChecking, 
       </div>
       <p id="application-privacy" className="report-small">
         IdeaCodex does not store your application. It is sent to an AI run by Cloudflare, which says it does not
-        keep it or train AI on it. Your text stays in this tab until you close it. Reports stay in this browser
+        keep it or train AI on it. {hasForms && "Your saved forms are sent too, to find places where they disagree with it. They do not change the score. "} Your text stays in this tab until you close it. Reports stay in this browser
         until you press Clear chat.
         {voiceSupported &&
           " Voice typing uses your browser's speech service, which may send the sound to the browser's maker."}

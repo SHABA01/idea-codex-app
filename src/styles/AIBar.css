@@ -117,10 +117,32 @@
 
 .ai-bar-meta {
   display: flex;
-  justify-content: space-between;
+  flex-direction: column;
+  gap: 4px;
   padding: 0 6px;
   font-size: 0.7rem;
   color: var(--text-secondary);
+}
+
+.ai-bar-findings summary {
+  width: fit-content;
+  color: var(--accent-gold);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ai-bar-findings ul {
+  max-height: 150px;
+  margin: 6px 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.ai-bar-findings li {
+  margin-bottom: 6px;
 }
 
 .ai-bar-meta span {
