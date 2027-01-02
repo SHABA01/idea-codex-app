@@ -216,6 +216,24 @@
   color: var(--text-primary);
 }
 
+/* Markdown puts line breaks between list items. Keeping them would push the
+   words of each point onto the line below its number or bullet. */
+.msg-content :is(ul, ol) {
+  margin: 0;
+  padding-left: 1.6em;
+  white-space: normal;
+}
+
+.msg-content li + li,
+.msg-content li > * + *,
+.msg-content li > :is(ul, ol) {
+  margin-top: 6px;
+}
+
+.msg-content li p {
+  white-space: pre-line;
+}
+
 /* ===============================
    META (TIMESTAMP)
    =============================== */
