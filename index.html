@@ -17,6 +17,22 @@
       })();
     </script>
 
+    <!-- Each update renames the app's files, so a page opened before or during one
+         can ask for a file that is gone. Load the newest version, once. -->
+    <script>
+      (function() {
+        function reload() {
+          try {
+            if (Date.now() - sessionStorage.getItem("reloaded") < 30000) return;
+            sessionStorage.setItem("reloaded", Date.now());
+            setTimeout(() => location.reload(), 1500);
+          } catch {} // no storage: reloading could go on forever
+        }
+        addEventListener("vite:preloadError", reload);
+        addEventListener("error", (event) => event.target.tagName === "SCRIPT" && reload(), true);
+      })();
+    </script>
+
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>IdeaCodex</title>
   </head>
