@@ -54,7 +54,7 @@
 
 .pnf-btn:hover {
   transform: scale(1.1);
-  background: var(--accent-gold);
+  background: var(--brand);
   color: #000;
 }
 

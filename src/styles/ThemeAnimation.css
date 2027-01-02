@@ -1,0 +1,28 @@
+/* The new theme lies over a still picture of the old one; themeAnimation.js cuts its shape */
+.theme-changing::view-transition-old(root),
+.theme-changing::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+.theme-changing::view-transition-group(theme-outline) {
+  z-index: 1;
+}
+
+.theme-outline {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 9999;
+  pointer-events: none;
+  view-transition-name: theme-outline;
+}
+
+/* Colours must be final at once, or the picture of the new theme shows them half changed */
+.theme-changing,
+.theme-changing *,
+.theme-changing *::before,
+.theme-changing *::after {
+  transition: none !important;
+}

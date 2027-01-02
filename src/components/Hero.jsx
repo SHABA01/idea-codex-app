@@ -3,16 +3,9 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 import "../styles/Hero.css";
 import NeuralNetworkBackground from "./NeuralNetworkBackground";
-import { useAppAccess } from "../contexts/AppAccessContext";
 
 const Hero = () => {
   const navigate = useNavigate();
-  const { switchMode } = useAppAccess();
-
-  const handleStudioDemo = () => {
-    switchMode("demo");
-    navigate("/studio");
-  };
 
   return (
     <section className="hero">
@@ -28,7 +21,7 @@ const Hero = () => {
         </p>
 
         <div className="hero-buttons">
-          <button className="btn-explore-studio" onClick={handleStudioDemo}>
+          <button className="btn-explore-studio" onClick={() => navigate("/studio")}>
             Think it through
           </button>
 

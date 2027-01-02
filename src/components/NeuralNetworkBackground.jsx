@@ -1,20 +1,31 @@
 // src/components/NeuralNetworkBackground.jsx
 import React, { useEffect, useRef } from "react";
+import { shareDots } from "../utils/backgroundDots";
+import { useTheme } from "../utils/theme";
 import "../styles/NeuralNetworkBackground.css";
 
 const LINK_DISTANCE = 120;
 
 const NeuralNetworkBackground = ({
-  nodeColor = "rgba(255, 215, 0, 0.4)",
-  linkColor = "rgba(255, 215, 0, 0.3)",
   nodeCount = 40,
   withSpiral = true,
   className = "",
 }) => {
   const canvasRef = useRef(null);
+  const coloursRef = useRef({});
+  const { shown: theme } = useTheme();
+
+  // Only the colours change with the theme: the dots stay where they are
+  useEffect(() => {
+    const style = getComputedStyle(canvasRef.current);
+    coloursRef.current.dots = style.getPropertyValue("--dots");
+    coloursRef.current.lines = style.getPropertyValue("--dot-lines");
+    coloursRef.current.redraw?.();
+  }, [theme]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
+    const colours = coloursRef.current;
     const ctx = canvas.getContext("2d");
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
     let width = 0;
@@ -40,7 +51,7 @@ const NeuralNetworkBackground = ({
       ctx.clearRect(0, 0, width, height);
 
       // Lines fade as dots drift apart, so none pop in or out
-      ctx.strokeStyle = linkColor;
+      ctx.strokeStyle = colours.lines;
       ctx.lineWidth = 0.6;
       nodes.forEach((a, i) => {
         for (const b of nodes.slice(i + 1)) {
@@ -55,7 +66,7 @@ const NeuralNetworkBackground = ({
       });
 
       ctx.globalAlpha = 1;
-      ctx.fillStyle = nodeColor;
+      ctx.fillStyle = colours.dots;
       nodes.forEach((n) => {
         ctx.beginPath();
         ctx.arc(n.x * width, n.y * height, 2, 0, Math.PI * 2);
@@ -95,16 +106,26 @@ const NeuralNetworkBackground = ({
       draw();
     });
 
+    const stopSharing = shareDots(() => {
+      const box = canvas.getBoundingClientRect();
+      return {
+        box,
+        dots: nodes.map(({ x, y, vx, vy }) => ({ x: box.left + x * box.width, y: box.top + y * box.height, vx, vy })),
+      };
+    });
+
+    colours.redraw = draw;
     resize.observe(canvas);
     calm.addEventListener("change", start);
     start();
 
     return () => {
       cancelAnimationFrame(frame);
+      stopSharing();
       resize.disconnect();
       calm.removeEventListener("change", start);
     };
-  }, [linkColor, nodeColor, nodeCount]);
+  }, [nodeCount]);
 
   return (
     <div className={`neural-wrapper ${className}`} aria-hidden="true">

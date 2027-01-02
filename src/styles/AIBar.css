@@ -27,7 +27,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  border: 1px solid rgba(255, 215, 0, 0.3);
+  border: 1px solid rgb(var(--glow) / 0.3);
   border-radius: 999px; /* pill */
   transition:
     min-height 0.1s ease-out,
@@ -43,7 +43,7 @@
 .ai-composer:focus-within {
   outline: none;
   border-color: var(--accent-gold);
-  box-shadow: 0 0 0 1px rgba(250, 204, 21, 0.25);
+  box-shadow: 0 0 0 1px rgb(var(--glow) / 0.25);
 }
 
 .ai-composer.multiline {
@@ -91,7 +91,7 @@
 .ai-actions .btn-send {
   padding: 10px 14px;
   border-radius: 999px;
-  background: var(--accent-gold);
+  background: var(--brand);
   border: 1px solid var(--accent-gold);
   color: #000;
   font-weight: 700;
@@ -103,7 +103,7 @@
 .ai-actions .btn-send:hover {
   background: transparent;
   color: var(--accent-gold);
-  box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.25);
+  box-shadow: 0 0 0 2px rgb(var(--glow) / 0.25);
 }
 
 .ai-actions .btn-send:disabled {

@@ -9,9 +9,9 @@
   font-weight: 500;
   padding: 6px 12px;
   border-radius: 10px;
-  background: rgba(255, 213, 45, 0.06); /* faint gold tint */
+  background: rgb(var(--glow) / 0.06); /* faint gold tint */
   backdrop-filter: blur(4px);
-  border: 1px solid rgba(255, 213, 45, 0.12);
+  border: 1px solid rgb(var(--glow) / 0.12);
   width: fit-content;
 }
 

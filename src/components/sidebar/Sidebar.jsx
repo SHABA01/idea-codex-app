@@ -1,12 +1,9 @@
 // src/components/sidebar/Sidebar.jsx
 import React, { useState, useEffect } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
-import ThemeToggle from "../../components/ThemeToggle";
 import "../../styles/Sidebar.css";
 import logo from "../../assets/IdeaCodex_icon_yellow.png";
-import { useAppAccess } from "../../contexts/AppAccessContext";
 import sidebarConfig from "./sidebarConfig";
-import { resolveSidebarItemState } from "./sidebarRules"; // ✅ NEW (minimal addition)
 
 const Sidebar = ({
   collapsed,
@@ -15,8 +12,6 @@ const Sidebar = ({
   onCloseMobile
 }) => {
   const navigate = useNavigate();
-  const { tier } = useAppAccess();
-  const tierLabel = tier?.toUpperCase() || "demo";
 
   const [showExpand, setShowExpand] = useState(false);
   const [internalMobileOpen, setInternalMobileOpen] = useState(false);
@@ -40,69 +35,25 @@ const Sidebar = ({
     return () => (document.body.style.overflow = "auto");
   }, [mobileOpen]);
 
-  /* =========================
-     ACCESS LOGIC (MORPHING)
-     (MINIMAL CHANGE)
-  ========================= */
-
-  const handleLockedClick = (e) => {
-    e.preventDefault();
-    alert("Upgrade your plan to unlock this feature.");
-  };
-
   const toggleSection = (key) =>
   setOpenSections((p) => ({ ...p, [key]: !p[key] }));
 
-  const renderBadge = (state) => {
-    // 1️⃣ Locked ALWAYS wins
-    if (state.locked) {
-      return (
-        <span className="badge badge-locked" title="Upgrade required">
-          <i className="fa-solid fa-lock lock-icon" />
-        </span>
-      );
-    }
-
-    // 2️⃣ Tier-based badge (LIMITED, BASIC, etc.)
-    if (state.badge) {
-      return (
-        <span
-          className={`badge badge-${state.badge.toLowerCase()}`}
-          title={state.badge}
-        >
-          {state.badge}
-        </span>
-      );
-    }
-
-   // 3️⃣ Nothing to show
-   return null;
-  };
-
   const renderNavItem = (item, closeMobile = false) => {
-    const state = resolveSidebarItemState(item, tier);
-
-    if (!state.visible) return null;
+    if (item.comingSoon) return null;
 
     return (
       <NavLink
         key={item.id}
-        to={state.locked ? "#" : item.path}
+        to={item.path}
         className={({ isActive }) =>
-          `nav-item ${isActive ? "active" : ""} ${
-            state.locked ? "locked" : ""
-          }`
+          `nav-item ${isActive ? "active" : ""}`
         }
-        onClick={(e) => {
-          if (state.locked) return handleLockedClick(e);
+        onClick={() => {
           if (closeMobile) setMobileOpen(false);
         }}
-        aria-disabled={state.locked}
       >
         <i className={item.icon} aria-hidden />
         {!collapsed && <span>{item.label}</span>}
-
-        {!collapsed && renderBadge(state)}
       </NavLink>
     );
   };
@@ -138,8 +89,6 @@ const Sidebar = ({
             )}
           </div>
 
-          {!collapsed && <div className="sidebar-mode">{tierLabel}</div>}
-
           {!collapsed && (
             <button
               className="collapse-btn"
@@ -159,12 +108,10 @@ const Sidebar = ({
           {sidebarConfig
             .filter((i) => i.section)
             .map((section) => {
-              const sectionState = resolveSidebarItemState(section, tier);
-              if (!sectionState.visible) return null;
+              if (section.comingSoon) return null;
             
               const visibleChildren = section.children.filter(
-                (child) =>
-                  resolveSidebarItemState(child, tier).visible
+                (child) => !child.comingSoon
               );
 
               if (!visibleChildren.length) return null;
@@ -199,10 +146,6 @@ const Sidebar = ({
         </nav>
 
         <div className="sidebar-footer">
-          <div className="nav-item sidebar-theme-toggle">
-            <ThemeToggle sidebarMode collapsed={collapsed} />
-          </div>
-
           <NavLink to="/auth/logout" className="nav-item logout">
             <i className="fa-solid fa-right-from-bracket" />
             {!collapsed && <span>Log Out</span>}
@@ -238,8 +181,6 @@ const Sidebar = ({
                 <img src={logo} alt="IdeaCodex Logo" className="brand-logo" />
               </div>
 
-              <div className="mobile-drawer-mode">{tierLabel}</div>
-
               <button
                 className="btn-close"
                 onClick={() => setMobileOpen(false)}
@@ -257,12 +198,10 @@ const Sidebar = ({
               {sidebarConfig
                 .filter((i) => i.section)
                 .map((section) => {
-                  const sectionState = resolveSidebarItemState(section, tier);
-                  if (!sectionState.visible) return null;
+                  if (section.comingSoon) return null;
                 
                   const visibleChildren = section.children.filter(
-                    (child) =>
-                      resolveSidebarItemState(child, tier).visible
+                    (child) => !child.comingSoon
                   );
                 
                   if (!visibleChildren.length) return null;
@@ -297,10 +236,6 @@ const Sidebar = ({
             </nav>
 
             <div className="mobile-footer">
-              <div className="nav-item sidebar-theme-toggle">
-                <ThemeToggle sidebarMode />
-              </div>
-
               <NavLink
                 to="/auth/logout"
                 className="nav-item logout"

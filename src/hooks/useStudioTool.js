@@ -1,4 +1,5 @@
 import { useState, useMemo, useCallback } from "react";
+import { countUse } from "../utils/usage";
 
 /**
  * useStudioTool
@@ -77,6 +78,7 @@ export function useStudioTool({ toolRegistry, onInsertBlock }) {
       data: draft.data, // the same output, structured
       createdAt: Date.now()
     });
+    countUse("tool", activeTool.id);
 
     closeTool();
   };

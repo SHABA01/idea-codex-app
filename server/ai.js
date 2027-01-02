@@ -30,8 +30,12 @@ const decode = (value) => {
   }
 };
 
+export const givenCode = (request) =>
+  decode(request.headers.get("x-tester-code") || "").trim().toLowerCase();
+
 export function assertAccess(request) {
-  const codes = (process.env.TESTER_CODES || "")
+  // The owner's code opens the AI too
+  const codes = `${process.env.TESTER_CODES || ""},${process.env.OWNER_CODE || ""}`
     .split(",")
     .map((code) => code.trim().toLowerCase())
     .filter(Boolean);
@@ -40,8 +44,7 @@ export function assertAccess(request) {
     throw new UserError(503, "not_configured", "The AI is not switched on yet.");
   }
 
-  const given = decode(request.headers.get("x-tester-code") || "").trim().toLowerCase();
-  if (!codes.includes(given)) {
+  if (!codes.includes(givenCode(request))) {
     throw new UserError(401, "bad_code", "That tester code is not valid.");
   }
 }

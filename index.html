@@ -7,13 +7,13 @@
     <!-- 🌗 Preserve user theme before React and styles load -->
     <script>
       (function() {
-        const savedTheme = localStorage.getItem("theme");
-        if (savedTheme) {
-          document.documentElement.setAttribute("data-theme", savedTheme);
-        } else {
-          const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-          document.documentElement.setAttribute("data-theme", prefersDark ? "dark" : "light");
+        let theme = null;
+        try { theme = localStorage.getItem("theme"); } catch {}
+        // "system", or nothing saved, follows the device (see src/utils/theme.js)
+        if (!["light", "dark", "lamplight"].includes(theme)) {
+          theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
         }
+        document.documentElement.setAttribute("data-theme", theme);
       })();
     </script>
 

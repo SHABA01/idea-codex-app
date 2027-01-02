@@ -1,6 +1,5 @@
 // src/components/AvatarDisplay.jsx
 import React, { useEffect, useState } from "react";
-import { useAppAccess } from "../contexts/AppAccessContext";
 import "../styles/AvatarDisplay.css";
 
 /**
@@ -28,7 +27,6 @@ const AvatarDisplay = ({
   placeholderMode = "choiceModal",
   onClickLive = () => {},
 }) => {
-  const { isDemo } = useAppAccess();
   const [src, setSrc] = useState("");
   const [isBlob, setIsBlob] = useState(false);
 
@@ -97,16 +95,9 @@ const AvatarDisplay = ({
   /* ----------------------------
       TOOLTIP & CLICK BEHAVIOR
   ---------------------------- */
-  const tooltip = isDemo
-    ? "Demo user (profile editing disabled)"
-    : name || "Profile";
+  const tooltip = name || "Profile";
 
-  const handleClick = () => {
-    if (!isDemo) onClickLive();
-  };
-
-  const cursorStyle = !isDemo ? "pointer" : "default";
-
+  const handleClick = () => onClickLive();
 
   /* ----------------------------
       1. IMAGE MODE
@@ -126,7 +117,7 @@ const AvatarDisplay = ({
         style={
           isHeader
             ? {} // header size is controlled by CSS, not inline styles
-            : { width: size, height: size, cursor: cursorStyle }
+            : { width: size, height: size, cursor: "pointer" }
         }
         onError={(e) => {
           e.currentTarget.onerror = null;

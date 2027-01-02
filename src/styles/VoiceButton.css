@@ -22,6 +22,6 @@
 }
 
 .voice-button.listening {
-  background: var(--accent-gold);
+  background: var(--brand);
   color: #000;
 }

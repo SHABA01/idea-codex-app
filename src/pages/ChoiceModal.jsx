@@ -1,7 +1,6 @@
 // src/pages/ChoiceModal.jsx
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useAppAccess } from "../contexts/AppAccessContext";
 import ProfileSetupModal from "../components/ProfileSetupModal";
 import NeuralNetworkBackground from "../components/NeuralNetworkBackground";
 import ProfileProgress from "../components/ProfileProgress";
@@ -19,17 +18,6 @@ const ChoiceModal = () => {
   const [avatar, setAvatar] = useState(""); // keep empty when no custom avatar; fallback handled by AvatarDisplay
 
   const navigate = useNavigate();
-  const { switchMode } = useAppAccess();
-
-  const handleStudioLive = () => {
-    switchMode("live");
-    navigate("/studio");
-  };
-
-  const handleDashboardLive = () => {
-    switchMode("live");
-    navigate("/dashboard");
-  };
 
   const applySaved = (saved) => {
     if (!saved) {
@@ -139,7 +127,7 @@ const ChoiceModal = () => {
             <div className="action-grid">
               <button
                 className="btn-studio-choice wide"
-                onClick={handleStudioLive}
+                onClick={() => navigate("/studio")}
               >
                 Go to Idea Studio
                 <small className="muted">Test an idea before you spend on it</small>
@@ -163,7 +151,7 @@ const ChoiceModal = () => {
 
               <button
                 className="btn-profile-choice wide"
-                onClick={handleDashboardLive}
+                onClick={() => navigate("/dashboard")}
               >
                 Maybe Later
                 <small className="muted">Take me to Dashboard</small>

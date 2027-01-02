@@ -1,6 +1,7 @@
 import { assertAccess, errorResponse, readJson, streamText, toUserError, UserError } from "./ai.js";
 import { currentFunder } from "./criteria.js";
 import { isJudge, modePrompt, modeReminder } from "./modes.js";
+import { recordUsage } from "./usage.js";
 
 const MAX_MESSAGES = 20;
 const MAX_CHARS = 40000;
@@ -61,6 +62,8 @@ export async function handleThink(request) {
     let next = await words.next();
     if (next.done) throw new Error("Empty answer");
 
+    const saved = recordUsage(request, { kind: "chat", item: body.mode });
+
     const encoder = new TextEncoder();
     return new Response(
       new ReadableStream({
@@ -68,8 +71,10 @@ export async function handleThink(request) {
           try {
             const { value, done } = next ?? (await words.next());
             next = null;
-            if (done) controller.close();
-            else controller.enqueue(encoder.encode(value));
+            if (done) {
+              await saved;
+              controller.close();
+            } else controller.enqueue(encoder.encode(value));
           } catch (error) {
             controller.error(toUserError(error));
           }

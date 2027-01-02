@@ -1,11 +1,14 @@
+import { countUse } from "../../../../utils/usage";
 import ToolStepShell from "../common/ToolStepShell";
 import { exportToMarkdown } from "./exporters/exportMarkdown";
 import { exportToPDF } from "./exporters/exportPDF";
 import { exportToPitch } from "./exporters/exportPitch";
-import { useAppAccess } from "../../../../contexts/AppAccessContext";
 
 export default function ExportTool({ project }) {
-  const { tier } = useAppAccess();
+  const exportAs = (format, run) => {
+    run(project);
+    countUse("export", format);
+  };
 
   if (!project?.blocks?.length) {
     return (
@@ -15,9 +18,6 @@ export default function ExportTool({ project }) {
     );
   }
 
-  const canExportPDF = tier !== "demo";
-  const canExportPitch = tier === "pro" || tier === "enterprise";
-
   return (
     <ToolStepShell title="Export Project">
       <div className="studio-tool-content">
@@ -25,35 +25,17 @@ export default function ExportTool({ project }) {
           Export your project into shareable formats.
         </p>
 
-        <button onClick={() => exportToMarkdown(project)}>
+        <button onClick={() => exportAs("markdown", exportToMarkdown)}>
           Export as Markdown
         </button>
 
-        <button
-          disabled={!canExportPDF}
-          onClick={() => exportToPDF(project)}
-        >
+        <button onClick={() => exportAs("pdf", exportToPDF)}>
           Export as PDF
         </button>
 
-        <button
-          disabled={!canExportPitch}
-          onClick={() => exportToPitch(project)}
-        >
+        <button onClick={() => exportAs("pitch", exportToPitch)}>
           Export Pitch Deck
         </button>
-
-        {!canExportPDF && (
-          <small className="studio-muted">
-            PDF export requires Live or higher.
-          </small>
-        )}
-
-        {!canExportPitch && (
-          <small className="studio-muted">
-            Pitch export requires Pro or Enterprise.
-          </small>
-        )}
       </div>
     </ToolStepShell>
   );

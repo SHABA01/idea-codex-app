@@ -44,7 +44,7 @@
   opacity: 0.8;
   border-style: dashed;
   border-color: var(--accent-gold);
-  background: rgba(255, 215, 0, 0.05);
+  background: rgb(var(--glow) / 0.05);
   cursor: not-allowed;
 }
 

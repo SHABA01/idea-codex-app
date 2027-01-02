@@ -1,0 +1,61 @@
+.theme-menu {
+  position: relative;
+}
+
+.theme-menu-button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--accent-gold);
+}
+
+.theme-menu-button:hover,
+.theme-menu-button[aria-expanded="true"] {
+  background: rgb(var(--glow) / 0.14);
+}
+
+.theme-menu-list {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 1500;
+  width: 180px;
+  padding: 6px;
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  background: var(--popup-bg);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.28);
+}
+
+.theme-menu-list button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: left;
+}
+
+.theme-menu-list button span {
+  flex: 1;
+}
+
+.theme-menu-list svg {
+  flex: none;
+  color: var(--accent-gold);
+}
+
+.theme-menu-list button:hover,
+.theme-menu-list [aria-checked="true"] {
+  background: rgb(var(--glow) / 0.14);
+}

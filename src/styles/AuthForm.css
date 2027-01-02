@@ -6,8 +6,8 @@
   position: relative;
   z-index: 10; /* ✅ raise form above all background layers */
   overflow: hidden;
-  background: rgba(0, 0, 0, 0.3);
-  border: 1px solid rgba(255, 215, 0, 0.2);
+  background: var(--panel-bg);
+  border: 1px solid rgb(var(--glow) / 0.2);
   border-radius: 12px;
   padding: 2rem;
   width: 90%;
@@ -38,7 +38,7 @@
 
 .auth-btn {
   width: 100%;
-  background: var(--accent-gold);
+  background: var(--brand);
   color: #000;
   border: none;
   border-radius: 6px;
@@ -54,7 +54,7 @@
   background: transparent;
   border: 1px solid var(--accent-gold);
   color: var(--accent-gold);
-  box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.25);
+  box-shadow: 0 0 0 2px rgb(var(--glow) / 0.25);
 }
 
 .auth-divider {
@@ -71,7 +71,7 @@
   content: "";
   flex: 1;
   height: 1px;
-  background: rgba(255, 255, 255, 0.1);
+  background: rgb(var(--tint) / 0.1);
   margin: 0 0.5rem;
 }
 
@@ -82,7 +82,7 @@
   justify-content: center; /* centers icon + text */
   gap: 10px; /* adds space between icon and text */
   border: 1px solid var(--border-gold);
-  box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.25);
+  box-shadow: 0 0 0 2px rgb(var(--glow) / 0.25);
   border-radius: 6px;
   padding: 10px;
   background: transparent;
@@ -94,7 +94,7 @@
 
 .google-btn:hover {
   transform: translateY(-1px);
-  background: var(--accent-gold);
+  background: var(--brand);
   color: #000;
   border: none;
 }
@@ -122,7 +122,7 @@
 /* Small helpers for multi-step layout */
 .auth-step { display: flex; flex-direction: column; gap: 0.6rem; align-items: stretch; }
 .step-nav { display:flex; justify-content:space-between; gap: 12px; margin-top:12px; }
-.error-text { color: #ff6b6b; font-size: 0.95rem; margin-top: 8px; }
+.error-text { color: var(--danger); font-size: 0.95rem; margin-top: 8px; }
 .resend-btn { background: transparent; border: 1px solid var(--border-gold); color: var(--text-primary); padding: 8px 12px; border-radius: 6px; cursor: pointer; }
 
 /* ================== RESPONSIVE LAYOUT ================== */

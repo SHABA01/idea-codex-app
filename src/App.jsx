@@ -5,7 +5,6 @@ import { BrowserRouter as Router, Navigate, Routes, Route, useLocation } from "r
 import LandingPage from "./pages/LandingPage";
 
 import { LoaderProvider } from "./contexts/LoaderContext";
-import { AppAccessProvider } from "./contexts/AppAccessContext";
 
 // import ProcessLoader from "./components/loaders/ProcessLoader";
 // import SplashRouteWrapper from "./routes/SplashRouteWrapper";
@@ -36,42 +35,40 @@ const OldCheckPage = () => (
 const App = () => {
   return (
     <LoaderProvider>
-      <AppAccessProvider>
-        <Router>
+      <Router>
 
-          <Suspense fallback={null}>
-          <Routes>
-            {/* Public pages */}
-            <Route path="/" element={<LandingPage />} />
-            <Route path="/auth/:mode" element={<AuthPage />} />
-            <Route path="/choice" element={<ChoiceModal />} />
+        <Suspense fallback={null}>
+        <Routes>
+          {/* Public pages */}
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/auth/:mode" element={<AuthPage />} />
+          <Route path="/choice" element={<ChoiceModal />} />
 
-            <Route path="/check" element={<OldCheckPage />} />
+          <Route path="/check" element={<OldCheckPage />} />
 
-            {/* Internal app pages */}
-            <Route element={<AppLayout />}>
-              <Route path="/studio" element={<StudioPage />} />
-              <Route path="/market/gallery" element={<Gallery />} />
-              <Route path="/market/recommended" element={<Recommended />} />
-              <Route path="/market/trending" element={<Trending />} />
-              <Route path="/tools/templates" element={<Templates />} />
-              <Route path="/tools/extensions" element={<Extensions />} />
-              <Route path="/tools/ai_tools" element={<AITools />} />
-              <Route path="/dashboard" element={<Dashboard />} />
-              <Route path="/community" element={<Community />} />
-              <Route path="/collab" element={<Collab />} />
-              <Route path="/profile" element={<Profile />} />
-              <Route path="/settings" element={<Settings />} />
-            </Route>
+          {/* Internal app pages */}
+          <Route element={<AppLayout />}>
+            <Route path="/studio" element={<StudioPage />} />
+            <Route path="/market/gallery" element={<Gallery />} />
+            <Route path="/market/recommended" element={<Recommended />} />
+            <Route path="/market/trending" element={<Trending />} />
+            <Route path="/tools/templates" element={<Templates />} />
+            <Route path="/tools/extensions" element={<Extensions />} />
+            <Route path="/tools/ai_tools" element={<AITools />} />
+            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/community" element={<Community />} />
+            <Route path="/collab" element={<Collab />} />
+            <Route path="/profile" element={<Profile />} />
+            <Route path="/settings" element={<Settings />} />
+          </Route>
 
-            {/* Fallback */}
-            <Route path="*" element={<PageNotFound />} />
-          </Routes>
-          </Suspense>
+          {/* Fallback */}
+          <Route path="*" element={<PageNotFound />} />
+        </Routes>
+        </Suspense>
 
-          {/* <ProcessLoader /> */}
-        </Router>
-      </AppAccessProvider>
+        {/* <ProcessLoader /> */}
+      </Router>
     </LoaderProvider>
   );
 };
